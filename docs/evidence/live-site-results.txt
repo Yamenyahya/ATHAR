@@ -1,0 +1,237 @@
+LIVE SITE https://athar-production-1e6080ba.up.railway.app, run on 2026-12-06 after deploying commit 992fae6
+
+== e2e/audit.mjs
+Audited https://athar-production-1e6080ba.up.railway.app: 13 distinct page patterns, 4 roles x 2 widths.
+/
+/about
+/admin
+/login
+/my-activities
+/ngo
+/ngo/activities/:id
+/opportunities/:id
+/opportunities/:id/join
+/post
+/profile
+/register
+/this-page-does-not-exist
+
+NO PROBLEMS FOUND
+
+== e2e/full-flow.mjs
+PASS  visitor: Discover lists activities from the database
+PASS  visitor: search, city, cause, urgent, skill-based filters and sorting all change the list
+PASS  visitor: activity page opens, "Log in to join" goes to login and back to the join form
+PASS  visitor: login with a wrong password shows an error and stays on login
+PASS  visitor: About and not-found pages render
+PASS  volunteer: sign up as a new volunteer and land on the profile
+PASS  volunteer: edit profile (phone, skills, causes, add and remove free hours) and it is saved
+PASS  volunteer: recommendations with reasons appear on Discover
+PASS  volunteer: join an activity with free places and get confirmed
+PASS  volunteer: edit transport and note of the sign-up
+PASS  volunteer: "Why this status?" shows the stored decision
+PASS  volunteer: cancel the place; it disappears after reload
+PASS  volunteer: NGO and admin pages are blocked
+PASS  volunteer: log out
+PASS  NGO: sign up as a new organisation and land on the dashboard
+PASS  NGO: edit organisation details (validation, then save) and the header updates
+PASS  NGO: post an activity (empty form rejected, valid form accepted)
+PASS  NGO: edit the activity details and see them on the public page
+PASS  NGO: change capacity and toggle Smart Fill
+PASS  NGO: delete an activity nobody joined
+PASS  NGO: post a second activity and cancel it
+PASS  NGO (demo): record attendance on a past activity and mark it completed
+PASS  admin: lands on the admin page and sees all organisations
+PASS  admin: verify the new organisation, then remove verification
+PASS  admin: volunteer and NGO pages are blocked
+PASS  phone: menu opens, NGO dashboard and manage page fit, Manage button reachable
+PASS  phone: admin page fits the screen
+
+27/27 checks passed.
+
+== e2e/run.mjs
+PASS  anonymous: Discover lists activities from the API
+PASS  anonymous: no recommendations section
+PASS  anonymous: protected page redirects to login
+PASS  wrong password shows a generic error
+PASS  register: empty submit shows field errors
+PASS  register: weak password rejected
+PASS  register: account created and signed in
+PASS  cold start: new volunteer still gets recommendations and a profile prompt
+PASS  volunteer: recommendations with reasons are shown
+PASS  profile saved (PATCH) and shows new availability
+PASS  detail shows Smart Fill explanation
+PASS  join form: invalid submit shows summary
+PASS  Smart Fill confirms a volunteer although the activity is "full"
+PASS  audit trail explains the decision
+PASS  volunteer cannot open the NGO area (role guard)
+PASS  NGO: dashboard lists own activities only
+PASS  NGO: forecast chart and advice visible
+PASS  NGO: changing capacity updates the forecast
+PASS  post form: invalid submit lists problems
+PASS  post form: valid submit saves to the database
+PASS  NGO: empty activity can be deleted
+PASS  NGO forecast has no horizontal scroll @375
+PASS  NGO forecast has no horizontal scroll @768
+PASS  volunteer Discover has no horizontal scroll @375
+PASS  no unexpected console or page errors
+
+== newman (after resetting the demo data)
+newman
+
+ATHAR API (Milestone 2)
+
+❏ 1. Successful volunteer workflow
+↳ Health check
+  GET https://athar-production-1e6080ba.up.railway.app/api/health [200 OK, 1.2kB, 177ms]
+  ✓  status is 200
+
+↳ Log in as volunteer
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/login [200 OK, 1.87kB, 222ms]
+  ✓  status is 200
+
+↳ Who am I
+  GET https://athar-production-1e6080ba.up.railway.app/api/auth/me [200 OK, 1.5kB, 314ms]
+  ✓  status is 200
+  ✓  role is volunteer
+
+↳ Update profile (free hours, skills)
+  PATCH https://athar-production-1e6080ba.up.railway.app/api/profile [200 OK, 1.59kB, 299ms]
+  ✓  status is 200
+
+↳ Recommendations with reasons
+  GET https://athar-production-1e6080ba.up.railway.app/api/recommendations?limit=3 [200 OK, 4.36kB, 437ms]
+  ✓  status is 200
+  ✓  every result explains itself
+
+↳ Find the meal-box activity
+  GET https://athar-production-1e6080ba.up.railway.app/api/opportunities?q=meal&limit=1 [200 OK, 2.06kB, 298ms]
+  ✓  status is 200
+
+↳ Join (Smart Fill decides)
+  POST https://athar-production-1e6080ba.up.railway.app/api/opportunities/42be24ab-f0f6-409a-86da-dfcbb47530f0/registrations [201 Created, 1.44kB, 365ms]
+  ✓  status is 201
+  ✓  confirmed or waitlisted with a reason
+
+↳ My registrations
+  GET https://athar-production-1e6080ba.up.railway.app/api/registrations/me [200 OK, 2.24kB, 289ms]
+  ✓  status is 200
+
+↳ Edit my note
+  PATCH https://athar-production-1e6080ba.up.railway.app/api/registrations/1111344a-16d2-4da0-a24f-ca98033229f3 [200 OK, 1.53kB, 353ms]
+  ✓  status is 200
+
+↳ Audit trail
+  GET https://athar-production-1e6080ba.up.railway.app/api/registrations/1111344a-16d2-4da0-a24f-ca98033229f3/events [200 OK, 1.37kB, 289ms]
+  ✓  status is 200
+  ✓  has at least one event
+
+↳ Cancel my registration
+  DELETE https://athar-production-1e6080ba.up.railway.app/api/registrations/1111344a-16d2-4da0-a24f-ca98033229f3 [200 OK, 1.55kB, 319ms]
+  ✓  status is 200
+
+↳ Log out
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/logout [204 No Content, 1.19kB, 407ms]
+  ✓  status is 204
+
+❏ 2. Rejected invalid requests
+↳ Register with bad email, weak password, short name
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/register [400 Bad Request, 1.73kB, 295ms]
+  ✓  status is 400
+  ✓  field errors are listed
+  ✓  no stack trace or file paths leaked
+
+↳ Log in with a wrong password
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/login [401 Unauthorized, 1.42kB, 343ms]
+  ✓  status is 401
+
+↳ Malformed activity id
+  GET https://athar-production-1e6080ba.up.railway.app/api/opportunities/not-a-uuid [400 Bad Request, 1.39kB, 290ms]
+  ✓  status is 400
+
+❏ 3. Unauthorized access attempts
+↳ Anonymous reads registrations (not logged in)
+  GET https://athar-production-1e6080ba.up.railway.app/api/registrations/me [401 Unauthorized, 1.32kB, 290ms]
+  ✓  status is 401
+
+↳ Log in as volunteer again
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/login [200 OK, 1.87kB, 394ms]
+  ✓  status is 200
+
+↳ Volunteer tries to post an activity
+  POST https://athar-production-1e6080ba.up.railway.app/api/opportunities [403 Forbidden, 1.32kB, 283ms]
+  ✓  status is 403
+
+↳ Volunteer opens the NGO roster
+  GET https://athar-production-1e6080ba.up.railway.app/api/opportunities/42be24ab-f0f6-409a-86da-dfcbb47530f0/registrations [403 Forbidden, 1.32kB, 283ms]
+  ✓  status is 403
+
+↳ Log out
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/logout [204 No Content, 1.19kB, 295ms]
+  ✓  status is 204
+
+❏ 4. NGO CRUD and ownership
+↳ Log in as NGO 1
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/login [200 OK, 2kB, 375ms]
+  ✓  status is 200
+
+↳ CREATE activity
+  POST https://athar-production-1e6080ba.up.railway.app/api/opportunities [201 Created, 1.93kB, 294ms]
+  ✓  status is 201
+
+↳ READ activity
+  GET https://athar-production-1e6080ba.up.railway.app/api/opportunities/4dff83e2-e324-41cf-a177-1ccf6333e7da [200 OK, 1.93kB, 283ms]
+  ✓  status is 200
+
+↳ UPDATE activity
+  PATCH https://athar-production-1e6080ba.up.railway.app/api/opportunities/4dff83e2-e324-41cf-a177-1ccf6333e7da [200 OK, 1.93kB, 398ms]
+  ✓  status is 200
+  ✓  capacity changed
+
+↳ Invalid create (capacity 0, bad cause, past date)
+  POST https://athar-production-1e6080ba.up.railway.app/api/opportunities [400 Bad Request, 1.66kB, 318ms]
+  ✓  status is 400
+
+↳ Smart Fill forecast
+  GET https://athar-production-1e6080ba.up.railway.app/api/opportunities/42be24ab-f0f6-409a-86da-dfcbb47530f0/fill-plan [200 OK, 1.69kB, 298ms]
+  ✓  status is 200
+  ✓  forecast has probability and advice
+
+↳ Find another NGO's activity
+  GET https://athar-production-1e6080ba.up.railway.app/api/opportunities?q=maths&limit=1 [200 OK, 1.99kB, 209ms]
+
+↳ Edit another NGO's activity (forbidden)
+  PATCH https://athar-production-1e6080ba.up.railway.app/api/opportunities/3f084567-764c-4bc0-be92-2b1e99ebdf9a [403 Forbidden, 1.35kB, 332ms]
+  ✓  status is 403
+
+↳ DELETE activity
+  DELETE https://athar-production-1e6080ba.up.railway.app/api/opportunities/4dff83e2-e324-41cf-a177-1ccf6333e7da [204 No Content, 1.08kB, 312ms]
+  ✓  status is 204
+
+↳ READ deleted activity
+  GET https://athar-production-1e6080ba.up.railway.app/api/opportunities/4dff83e2-e324-41cf-a177-1ccf6333e7da [404 Not Found, 1.32kB, 359ms]
+  ✓  status is 404
+
+↳ Log out
+  POST https://athar-production-1e6080ba.up.railway.app/api/auth/logout [204 No Content, 1.19kB, 285ms]
+  ✓  status is 204
+
+┌─────────────────────────┬────────────────────┬────────────────────┐
+│                         │           executed │             failed │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              iterations │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│                requests │                 31 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│            test-scripts │                 31 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│      prerequest-scripts │                  1 │                  0 │
+├─────────────────────────┼────────────────────┼────────────────────┤
+│              assertions │                 38 │                  0 │
+├─────────────────────────┴────────────────────┴────────────────────┤
+│ total run duration: 10.1s                                         │
+├───────────────────────────────────────────────────────────────────┤
+│ total data received: 12.53kB (approx)                             │
+├───────────────────────────────────────────────────────────────────┤
+│ average response time: 313ms [min: 177ms, max: 437ms, s.d.: 55ms] │
+└───────────────────────────────────────────────────────────────────┘
