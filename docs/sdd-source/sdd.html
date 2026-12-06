@@ -68,7 +68,7 @@ pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height:
         <tr><td>2.0</td><td>Milestone 2</td><td>Completed design: backend, database, API, Smart Fill, validation, contributions. Evidence re-run on 6 December 2026.</td></tr>
       </tbody>
     </table>
-    <p class="small">Repository: <a href="https://github.com/Yamenyahya/ATHAR">github.com/Yamenyahya/ATHAR</a> &nbsp;|&nbsp; Runnable archive: <code>ATHAR_Milestone2.zip</code></p>
+    <p class="small">Live website: <a href="https://athar-production-1e6080ba.up.railway.app">athar-production-1e6080ba.up.railway.app</a><br>Repository: <a href="https://github.com/Yamenyahya/ATHAR">github.com/Yamenyahya/ATHAR</a> &nbsp;|&nbsp; Runnable archive: <code>ATHAR_Milestone2.zip</code></p>
   </div>
 </section>
 
@@ -132,15 +132,16 @@ pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height:
   <li>Volunteer profile with skills, interests and weekly free hours.</li>
   <li>Smart Fill: transactional booking, attendance-aware overbooking, forecast, explained recommendations.</li>
   <li>Responsive React interface at phone, tablet and desktop widths.</li>
+  <li>A public demo deployment (Railway) at <a href="https://athar-production-1e6080ba.up.railway.app">athar-production-1e6080ba.up.railway.app</a>.</li>
 </ul></div>
 <div><b>Excluded</b>
 <ul class="small">
   <li>Email, SMS or push notifications and reminders.</li>
   <li>Payments, donations and CSR billing.</li>
   <li>Automated NGO document verification (admin flag only).</li>
-  <li>Public deployment (runs locally; deployment settings are documented).</li>
   <li>Arabic interface (English only in this version).</li>
   <li>Real volunteer data: all demo data is invented.</li>
+  <li>Production hosting: the public site is a demo on a free trial plan.</li>
 </ul></div>
 </div>
 <p class="small">Scope change since Milestone 1: Smart Fill was added as the advanced feature and the frontend moved from mock data to the real API. The business model is unchanged.</p>
@@ -370,7 +371,7 @@ function decideAcceptance(N, smartFill, probs):
 <div class="fig"><img src="flow.svg" style="max-height:175mm; max-width:100%"><div class="cap">Figure 4. Smart Fill join decision flowchart.</div></div>
 
 <h2 class="pb">7. Validation</h2>
-<p>All results below were produced on <b>6 December 2026</b> on PostgreSQL 16.15 and Node 22.23.5: <code>npm test</code> 47/47 passing, newman 31 requests and 38 assertions with 0 failures, and Playwright 25/25 checks passing. Raw outputs are in <code>docs/evidence/</code>. "Automated" tests run with <code>npm test</code>; "E2E" checks run with <code>node e2e/run.mjs</code>; the test name in the last column is the exact name in the output.</p>
+<p>All results below were produced on <b>6 December 2026</b> on PostgreSQL 16.15 and Node 22.23.5: <code>npm test</code> 47/47 passing (49/49 after the deployment test was added the same day), newman 31 requests and 38 assertions with 0 failures, and Playwright 25/25 checks passing. Raw outputs are in <code>docs/evidence/</code>. "Automated" tests run with <code>npm test</code>; "E2E" checks run with <code>node e2e/run.mjs</code>; the test name in the last column is the exact name in the output.</p>
 <h3>7.1 Test cases</h3>
 <table class="tests" style="font-size:8.4pt; table-layout:fixed">
   <colgroup><col style="width:5%"><col style="width:9%"><col style="width:17%"><col style="width:20%"><col style="width:20%"><col style="width:22%"><col style="width:7%"></colgroup>
@@ -404,7 +405,7 @@ function decideAcceptance(N, smartFill, probs):
     <tr><td>T22</td><td>AC4, FR-07</td><td>Volunteer with a joined and a clashing activity</td><td>GET <code>/api/recommendations</code>; anonymous call</td><td>Ranked list with reasons, without clashes or joined ones; 401 when anonymous</td><td>As expected (Automated "ranks open activities with reasons, hides clashes, and needs a volunteer login")</td><td class="pass">Pass</td></tr>
   </tbody>
 </table>
-<p class="small">The table covers the 22 cases the brief asks for by area. The full suite has 47 automated tests, 25 browser checks and 38 API-collection assertions; every one passed on 6 December 2026.</p>
+<p class="small">The table covers the 22 cases the brief asks for by area. The full suite has 49 automated tests (including two for the deployment mode), 25 browser checks and 38 API-collection assertions; every one passed on 6 December 2026, and the 25 browser checks also passed against a production-mode build.</p>
 
 <h3>7.2 Advanced-feature results against baselines</h3>
 <table class="small">
@@ -451,7 +452,7 @@ function decideAcceptance(N, smartFill, probs):
   <li><b>Independence assumption:</b> the forecast treats no-shows as independent; weather, exams or strikes make them correlated, and the shock scenario shows coverage falls.</li>
   <li><b>Judgement-call parameters:</b> the 0.90 target and 125% cap are not optimised; activities needing fewer than 4 people cannot be overbooked.</li>
   <li><b>Fairness:</b> attendance history can disadvantage someone with a few bad days; mitigated by the prior, visible reasons and the waitlist.</li>
-  <li><b>Other gaps:</b> no notifications, manual NGO verification, in-memory rate limit (single server), fixed Cairo time zone, English only, not deployed publicly.</li>
+  <li><b>Other gaps:</b> no notifications, manual NGO verification, in-memory rate limit (single server), fixed Cairo time zone, English only; the public demo runs on a free trial plan and may sleep or expire.</li>
 </ul>
 
 <h3>7.6 Local execution instructions</h3>
@@ -464,9 +465,10 @@ cd ../client &amp;&amp; npm install &amp;&amp; npm run dev            # app on h
 # Evidence: npm run eval:matching | npm run eval:fill | npm run measure:latency
 # API collection: npx newman run docs/ATHAR.postman_collection.json
 # Demo accounts (invented): vol13@athar.test, ngo1@athar.test, admin@athar.test   password: Demo-Pass-123</pre>
-<p class="small">Production settings (HTTPS, <code>COOKIE_SECURE=true</code>, <code>FRONTEND_ORIGIN</code>, <code>VITE_API_URL</code>) are in the README. Never run the seed in production.</p>
+<h3>7.7 Public deployment</h3>
+<p class="small">The live demo at <a href="https://athar-production-1e6080ba.up.railway.app">athar-production-1e6080ba.up.railway.app</a> runs on Railway (trial plan, no credit card): one Node service built from the repository (<code>railway.json</code>: <code>npm run build</code> builds the React app, <code>npm start</code> starts the API) and a Railway PostgreSQL database. The API serves the built React app from the same HTTPS origin (<code>CLIENT_DIST</code>), so cookies stay first-party, CORS and the origin check allow only that address (from <code>RAILWAY_PUBLIC_DOMAIN</code>), and <code>JWT_SECRET</code> is a random value stored only in Railway. On first start, <code>seed-if-empty.js</code> creates the tables and loads the invented demo accounts once; it never overwrites data. Checked on 6 December 2026: health check OK, pages and deep links load, demo login works, and a login request from another origin is refused (403). <code>render.yaml</code> provides the same setup for Render.</p>
 
-<h2 class="pb">8. References and contributions</h2>
+<h2>8. References and contributions</h2>
 <h3>8.1 Citations</h3>
 <ol class="small">
   <li>Järvelin, K. and Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. <i>ACM Transactions on Information Systems</i>, 20(4), 422–446. (NDCG used in §6.3.)</li>
