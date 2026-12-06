@@ -5,6 +5,7 @@ Course project, **Milestone 2** (Phase 3 backend and database, Phase 4 advanced 
 
 **Live website:** https://athar-production-1e6080ba.up.railway.app
 Log in with a demo account below, for example `vol13@athar.test` (volunteer) or `ngo1@athar.test` (NGO), password `Demo-Pass-123`.
+All links in one place: [LINKS.md](LINKS.md). Slides: [docs/slides/ATHAR_Milestone2_Slides.pdf](docs/slides/ATHAR_Milestone2_Slides.pdf).
 Hosted on Railway's free trial: if the first page is slow, the service is starting up; if the link stops working, run it locally with the steps below.
 
 | Part | Technology |
