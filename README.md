@@ -1,0 +1,99 @@
+# ATHAR (أثر): volunteering made easy
+
+ATHAR connects volunteers in Egypt with verified NGO activities, and helps NGOs fill those activities reliably.
+Course project, **Milestone 2** (Phase 3 backend and database, Phase 4 advanced feature).
+
+| Part | Technology |
+| --- | --- |
+| Frontend (`client/`) | React 18, React Router 6, Bootstrap 5, Vite |
+| Backend (`server/`) | Node.js, Express 5, `pg` (parameterised SQL), zod validation |
+| Database | PostgreSQL 14+ (tested on 16) |
+| Auth | JWT in an httpOnly cookie, bcrypt password hashes, role and ownership checks |
+| Advanced feature | **Smart Fill**: conflict-free booking, attendance-aware sign-ups, explainable recommendations |
+
+## 1. Quick start
+
+Requirements: Node.js 20+, and PostgreSQL 14+ (or Docker for the included `docker-compose.yml`).
+
+```bash
+# 1. Database (choose one)
+docker compose up -d                       # easiest: starts PostgreSQL on port 5432
+#    or create a database and user yourself, then edit DATABASE_URL below
+
+# 2. Backend
+cd server
+cp .env.example .env                       # then edit .env: DATABASE_URL and a long random JWT_SECRET
+npm install
+npm run db:reset                           # creates the tables and loads demo data
+npm start                                  # API on http://localhost:3001
+
+# 3. Frontend (new terminal)
+cd client
+npm install
+npm run dev                                # app on http://localhost:5173 (proxies /api to the backend)
+```
+
+Generate a JWT secret: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`
+
+### Demo accounts (invented data, one shared password)
+
+Password for all: `Demo-Pass-123` (the seed is for development and the demo only).
+
+| Role | Email | Notes |
+| --- | --- | --- |
+| Volunteer | `vol13@athar.test`, `vol14@athar.test` | brand-new volunteers (no attendance history) |
+| Volunteer | `vol01@athar.test` ... `vol12@athar.test` | reliable, average and flaky attendance histories |
+| NGO | `ngo1@athar.test` (verified), `ngo2@athar.test`, `ngo3@athar.test` | each owns one organisation |
+| Admin | `admin@athar.test` | can verify organisations |
+
+## 2. Tests and evidence
+
+```bash
+cd server
+npm test              # 47 automated tests (API, authorization, validation, persistence, concurrency, engines)
+npm run eval:matching # ranking evaluation vs baselines (writes a Markdown table to stdout)
+npm run eval:fill     # Monte Carlo comparison of sign-up policies
+npm run measure:latency # response times under stated conditions (API must be running)
+```
+
+* Tests use a **separate database** (`athar_test`, set by `TEST_DATABASE_URL` or the default in `tests/helpers.js`) and refuse to run if the database name does not contain "test", because they reset the schema. Create it once: `createdb athar_test`.
+* **API collection:** `docs/ATHAR.postman_collection.json` (import into Postman, or `npx newman run docs/ATHAR.postman_collection.json`). Run `npm run db:reset` and `npm start` first. Last run: 31 requests, 38 assertions, 0 failures (`docs/evidence/newman-results.txt`).
+* **Browser end-to-end:** `e2e/run.mjs` (Playwright, 25 checks across register, login, join, Smart Fill, NGO management). Last run: `docs/evidence/e2e-results.txt`.
+* **Software Design Document (final, Milestone 2):** `docs/ATHAR_SDD_v2.pdf` (requirements, architecture, ER diagram, API, algorithms, 22 documented test cases, measured performance). Source: `docs/sdd-source/`.
+* **Recorded live demo:** `docs/demo/ATHAR_Milestone2_Live_Demo.mp4` (successful workflow, rejected invalid requests, unauthorized attempts, Smart Fill edge cases, persistence across a restart, tests).
+* **API specification:** `docs/API.md` (methods, routes, auth, bodies, real example responses, error format). **Database:** `docs/DATABASE.md`. **Live demo script:** `docs/DEMO.md`.
+
+## 3. Security and reliability checklist (assignment requirements)
+
+| Requirement | Where |
+| --- | --- |
+| Secrets in environment variables, `.env.example` with placeholders, nothing committed | `server/.env.example`, `.gitignore`, `server/src/config.js` (refuses to start with a missing or weak `JWT_SECRET`) |
+| Password hashing | bcrypt (`server/src/routes/auth.js`); plain passwords are never stored, returned or logged |
+| JWT / session, expiry, logout | httpOnly cookie, 2 h expiry (`JWT_EXPIRES_IN_SECONDS`); logout bumps `token_version`, revoking every token of that user |
+| Authorization and record ownership | `requireRole` middleware plus ownership checks in services (`loadOwned`, registration ownership) |
+| Parameterised queries | every query uses `$1, $2...`; search text is escaped and bound (injection test in `tests/api.test.js`) |
+| Server-side validation and status codes | zod schemas (`validate` middleware) plus database `CHECK` constraints; 400/401/403/404/409 |
+| Central error handling, no stack traces | `server/src/middleware/errorHandler.js`; 500 responses are generic, stacks only in the server log |
+| Request logging without secrets | `server/src/middleware/requestLogger.js` logs method, path (no query string), status, duration, user id only |
+| CORS limited to the frontend origin | `server/src/app.js` (`FRONTEND_ORIGIN`, no wildcard) plus an `Origin` guard on cookie-authenticated writes |
+| Other hardening | `helmet` headers, JSON body limit, login/register rate limit, `Cache-Control: no-store` on the API |
+
+### Deployment notes
+* Production over HTTPS: `NODE_ENV=production`, `COOKIE_SECURE=true`. If the frontend and API are on different sites, use `COOKIE_SAMESITE=none` (requires secure cookies), set `FRONTEND_ORIGIN` to the exact frontend URL, and build the client with `VITE_API_URL` pointing at the API.
+* Do not run `npm run db:seed` in production (shared demo password).
+
+## 4. Smart Fill in one page
+
+1. **Conflict-free booking.** Joining runs in one transaction that locks the volunteer row and then the activity row. Forty simultaneous requests for ten places produce exactly ten confirmed and thirty waitlisted; one volunteer racing for two overlapping activities gets exactly one (see `server/tests/concurrency.test.js`).
+2. **Automatic waitlist with audit trail.** A cancellation promotes the next waitlisted volunteer who has no clash; every decision is stored in `registration_events` with its reason.
+3. **Attendance-aware sign-ups.** Each volunteer has an estimated show-up probability `(attended + 7) / (attended + no_show + 10)`. With Smart Fill on, ATHAR keeps accepting sign-ups past capacity only while the probability that at least `capacity` people turn up is below 90%, and never above 125% of capacity. The NGO sees the forecast (distribution chart, expected shortfall, advice).
+4. **Explainable recommendations.** Six weighted criteria (skill, availability, location, cause, urgency, trust) with reasons shown to the volunteer. Evaluated against baselines in `docs/evidence/`.
+
+## 5. Project layout
+
+```
+client/   React app (pages, components, API layer)
+server/   Express API, SQL schema, seed, services (matching, attendance), tests, evaluation scripts
+docs/     ATHAR_SDD_v2.pdf, API.md, DATABASE.md, DEMO.md, Postman collection, evidence/ (results, latency, screenshots)
+e2e/      browser end-to-end script
+```

@@ -1,0 +1,15 @@
+# Optional: a local PostgreSQL for development.  docker compose up -d
+# These credentials are for LOCAL DEVELOPMENT ONLY. Never reuse them anywhere public.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: athar
+      POSTGRES_PASSWORD: athar_dev_pw
+      POSTGRES_DB: athar
+    ports:
+      - "5432:5432"
+    volumes:
+      - athar_pgdata:/var/lib/postgresql/data
+volumes:
+  athar_pgdata:

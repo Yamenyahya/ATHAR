@@ -1,0 +1,5 @@
+How to rebuild ATHAR_SDD_v2.pdf after editing sdd.html or a diagram:
+1. Diagrams (Graphviz):  for f in arch er usecase flow; do dot -Tsvg $f.dot -o $f.svg; done
+2. PDF (Chrome or Chromium), from this folder:
+   google-chrome --headless --no-pdf-header-footer --print-to-pdf=../ATHAR_SDD_v2.pdf sdd.html
+Or open sdd.html in a browser and use Print > Save as PDF (A4, no headers or footers, background graphics on).

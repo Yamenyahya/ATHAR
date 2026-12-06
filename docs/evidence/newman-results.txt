@@ -1,0 +1,158 @@
+newman
+
+ATHAR API (Milestone 2)
+
+❏ 1. Successful volunteer workflow
+↳ Health check
+  GET http://localhost:3001/api/health [200 OK, 1.07kB, 25ms]
+  ✓  status is 200
+
+↳ Log in as volunteer
+  POST http://localhost:3001/api/auth/login [200 OK, 1.74kB, 66ms]
+  ✓  status is 200
+
+↳ Who am I
+  GET http://localhost:3001/api/auth/me [200 OK, 1.33kB, 6ms]
+  ✓  status is 200
+  ✓  role is volunteer
+
+↳ Update profile (free hours, skills)
+  PATCH http://localhost:3001/api/profile [200 OK, 1.41kB, 10ms]
+  ✓  status is 200
+
+↳ Recommendations with reasons
+  GET http://localhost:3001/api/recommendations?limit=3 [200 OK, 4.18kB, 11ms]
+  ✓  status is 200
+  ✓  every result explains itself
+
+↳ Find the meal-box activity
+  GET http://localhost:3001/api/opportunities?q=meal&limit=1 [200 OK, 1.88kB, 7ms]
+  ✓  status is 200
+
+↳ Join (Smart Fill decides)
+  POST http://localhost:3001/api/opportunities/79e8d53e-c7e6-43e1-91d0-ee6010999e8f/registrations [201 Created, 1.32kB, 17ms]
+  ✓  status is 201
+  ✓  confirmed or waitlisted with a reason
+
+↳ My registrations
+  GET http://localhost:3001/api/registrations/me [200 OK, 2.06kB, 7ms]
+  ✓  status is 200
+
+↳ Edit my note
+  PATCH http://localhost:3001/api/registrations/919cae07-fcc9-42a8-8dd9-7519b3ea653a [200 OK, 1.35kB, 8ms]
+  ✓  status is 200
+
+↳ Audit trail
+  GET http://localhost:3001/api/registrations/919cae07-fcc9-42a8-8dd9-7519b3ea653a/events [200 OK, 1.24kB, 8ms]
+  ✓  status is 200
+  ✓  has at least one event
+
+↳ Cancel my registration
+  DELETE http://localhost:3001/api/registrations/919cae07-fcc9-42a8-8dd9-7519b3ea653a [200 OK, 1.37kB, 11ms]
+  ✓  status is 200
+
+↳ Log out
+  POST http://localhost:3001/api/auth/logout [204 No Content, 1.05kB, 6ms]
+  ✓  status is 204
+
+❏ 2. Rejected invalid requests
+↳ Register with bad email, weak password, short name
+  POST http://localhost:3001/api/auth/register [400 Bad Request, 1.56kB, 5ms]
+  ✓  status is 400
+  ✓  field errors are listed
+  ✓  no stack trace or file paths leaked
+
+↳ Log in with a wrong password
+  POST http://localhost:3001/api/auth/login [401 Unauthorized, 1.3kB, 63ms]
+  ✓  status is 401
+
+↳ Malformed activity id
+  GET http://localhost:3001/api/opportunities/not-a-uuid [400 Bad Request, 1.26kB, 2ms]
+  ✓  status is 400
+
+❏ 3. Unauthorized access attempts
+↳ Anonymous reads registrations (not logged in)
+  GET http://localhost:3001/api/registrations/me [401 Unauthorized, 1.19kB, 2ms]
+  ✓  status is 401
+
+↳ Log in as volunteer again
+  POST http://localhost:3001/api/auth/login [200 OK, 1.73kB, 59ms]
+  ✓  status is 200
+
+↳ Volunteer tries to post an activity
+  POST http://localhost:3001/api/opportunities [403 Forbidden, 1.2kB, 5ms]
+  ✓  status is 403
+
+↳ Volunteer opens the NGO roster
+  GET http://localhost:3001/api/opportunities/79e8d53e-c7e6-43e1-91d0-ee6010999e8f/registrations [403 Forbidden, 1.2kB, 3ms]
+  ✓  status is 403
+
+↳ Log out
+  POST http://localhost:3001/api/auth/logout [204 No Content, 1.05kB, 5ms]
+  ✓  status is 204
+
+❏ 4. NGO CRUD and ownership
+↳ Log in as NGO 1
+  POST http://localhost:3001/api/auth/login [200 OK, 1.7kB, 58ms]
+  ✓  status is 200
+
+↳ CREATE activity
+  POST http://localhost:3001/api/opportunities [201 Created, 1.75kB, 7ms]
+  ✓  status is 201
+
+↳ READ activity
+  GET http://localhost:3001/api/opportunities/2f258207-8281-4bdb-9e9e-1851df2a68b0 [200 OK, 1.75kB, 4ms]
+  ✓  status is 200
+
+↳ UPDATE activity
+  PATCH http://localhost:3001/api/opportunities/2f258207-8281-4bdb-9e9e-1851df2a68b0 [200 OK, 1.75kB, 10ms]
+  ✓  status is 200
+  ✓  capacity changed
+
+↳ Invalid create (capacity 0, bad cause, past date)
+  POST http://localhost:3001/api/opportunities [400 Bad Request, 1.48kB, 3ms]
+  ✓  status is 400
+
+↳ Smart Fill forecast
+  GET http://localhost:3001/api/opportunities/79e8d53e-c7e6-43e1-91d0-ee6010999e8f/fill-plan [200 OK, 1.51kB, 5ms]
+  ✓  status is 200
+  ✓  forecast has probability and advice
+
+↳ Find another NGO's activity
+  GET http://localhost:3001/api/opportunities?q=maths&limit=1 [200 OK, 1.81kB, 4ms]
+
+↳ Edit another NGO's activity (forbidden)
+  PATCH http://localhost:3001/api/opportunities/5d517ab5-09b9-498d-87ce-45aef829de15 [403 Forbidden, 1.22kB, 5ms]
+  ✓  status is 403
+
+↳ DELETE activity
+  DELETE http://localhost:3001/api/opportunities/2f258207-8281-4bdb-9e9e-1851df2a68b0 [204 No Content, 957B, 6ms]
+  ✓  status is 204
+
+↳ READ deleted activity
+  GET http://localhost:3001/api/opportunities/2f258207-8281-4bdb-9e9e-1851df2a68b0 [404 Not Found, 1.19kB, 3ms]
+  ✓  status is 404
+
+↳ Log out
+  POST http://localhost:3001/api/auth/logout [204 No Content, 1.05kB, 3ms]
+  ✓  status is 204
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               31 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               31 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               38 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 937ms                                     │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 12.42kB (approx)                         │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 14ms [min: 2ms, max: 66ms, s.d.: 18ms] │
+└───────────────────────────────────────────────────────────────┘

@@ -1,0 +1,14 @@
+digraph U { rankdir=LR; ranksep=1.2; nodesep=0.15; bgcolor="transparent"; fontname="Helvetica"; node [fontname="Helvetica", fontsize=9.5]; edge [color="#777777", arrowhead=none];
+ V [label="Volunteer", shape=box, style="rounded,filled", fillcolor="#e9f1ea", color="#3a7d44"];
+ N [label="NGO", shape=box, style="rounded,filled", fillcolor="#fdf0e3", color="#c9781b"];
+ A [label="Admin", shape=box, style="rounded,filled", fillcolor="#eef3f8", color="#3d5a80"];
+ G [label="Visitor\n(not signed in)", shape=box, style="rounded,filled", fillcolor="#f4f4f4", color="#888888"];
+ subgraph cluster_sys { label="ATHAR"; style=rounded; color="#3d5a80"; fontsize=10; node [shape=ellipse, style=filled, fillcolor="#ffffff", color="#3d5a80"];
+  u1 [label="Browse and search activities"]; u2 [label="Register / log in / log out"];
+  u3 [label="Edit profile and free hours"]; u4 [label="See ranked recommendations\nwith reasons"];
+  u5 [label="Join activity\n(confirmed or waitlisted)"]; u6 [label="Cancel / see\n“why this status?”"];
+  u7 [label="Post, edit, cancel,\ndelete own activities"]; u8 [label="View roster and\nrecord attendance"];
+  u9 [label="View Smart Fill forecast\nand advice"]; u10 [label="Verify organisations"]; }
+ G -> u1; G -> u2; V -> u1; V -> u2; V -> u3; V -> u4; V -> u5; V -> u6;
+ N -> u2; N -> u7; N -> u8; N -> u9; A -> u2; A -> u10;
+}

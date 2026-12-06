@@ -1,0 +1,14 @@
+digraph G { rankdir=TB; bgcolor="transparent"; fontname="Helvetica"; node [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#3d5a80"]; edge [fontname="Helvetica", fontsize=8.5, color="#555555"];
+ subgraph cluster_b { label="Browser"; style="rounded,dashed"; color="#999999"; fontsize=10;
+  ui [label="React 18 SPA (Vite build)\npages · components · AuthContext\napi/client.js (fetch, credentials)"]; }
+ subgraph cluster_s { label="Node.js 20+ · Express 5 API (port 3001)"; style="rounded"; color="#3d5a80"; fontsize=10;
+  mw [label="Middleware chain\nhelmet · CORS (one origin) · JSON 50 kB\nrequest logger · rate limit · auth (JWT)\nzod validate · central error handler"];
+  rt [label="Routes\nauth · opportunities · registrations\nprofile · organizations · recommendations"];
+  sv [label="Services\nopportunityService · registrationService\nmatching.js · attendance.js (Smart Fill)"];
+  mw -> rt -> sv; }
+ db [label="PostgreSQL 16\n6 tables · FKs · CHECKs\npartial unique index · row locks", shape=cylinder, fillcolor="#eef3f8"];
+ ext [label="External services: none at runtime\n(fonts bundled; no email/SMS/payment;\nDocker image postgres:16 for local DB)", fillcolor="#f6f6f6", color="#999999", fontcolor="#444444"];
+ ui -> mw [label="HTTPS JSON /api/*\nhttpOnly JWT cookie"];
+ sv -> db [label="pg pool\nparameterised SQL\ntransactions"];
+ db -> ext [style=invis];
+}

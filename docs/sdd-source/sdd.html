@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ATHAR Software Design Document v2.0</title>
+<style>
+@page { size: A4; margin: 18mm 17mm 18mm 17mm; }
+* { box-sizing: border-box; }
+body { font-family: "Carlito", "Calibri", "Liberation Sans", Arial, sans-serif; font-size: 11pt; line-height: 1.38; color: #1d1d1f; margin: 0; }
+h1 { font-size: 22pt; margin: 0 0 4pt; color: #1f3a5f; }
+h2 { font-size: 15pt; color: #1f3a5f; border-bottom: 1.5pt solid #1f3a5f; padding-bottom: 2pt; margin: 18pt 0 7pt; page-break-after: avoid; }
+h3 { font-size: 12pt; color: #1f3a5f; margin: 12pt 0 4pt; page-break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul, ol { margin: 0 0 6pt; padding-left: 16pt; }
+li { margin-bottom: 2pt; }
+table { width: 100%; border-collapse: collapse; margin: 4pt 0 9pt; font-size: 9.6pt; line-height: 1.28; page-break-inside: auto; }
+tr { page-break-inside: avoid; }
+th { background: #1f3a5f; color: #fff; text-align: left; padding: 4pt 5pt; font-weight: 600; }
+td { border: 0.6pt solid #c5ccd6; padding: 3.5pt 5pt; vertical-align: top; }
+tbody tr:nth-child(even) td { background: #f5f7fa; }
+code, .mono { font-family: "DejaVu Sans Mono", Consolas, monospace; font-size: 8.8pt; }
+pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height: 1.32; background: #f5f7fa; border: 0.6pt solid #c5ccd6; padding: 6pt 8pt; white-space: pre-wrap; margin: 4pt 0 8pt; page-break-inside: avoid; }
+.fig { text-align: center; margin: 6pt 0 10pt; page-break-inside: avoid; }
+.fig img { max-width: 100%; }
+.cap { font-size: 9pt; color: #555; margin-top: 3pt; }
+.ph { background: #fff26b; padding: 0 2pt; }
+.pass { color: #1f7a33; font-weight: 700; }
+.note { border-left: 3pt solid #c9781b; background: #fdf6ec; padding: 5pt 8pt; margin: 6pt 0 9pt; font-size: 10pt; }
+.cover { height: 250mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+.cover .top { margin-top: 40mm; }
+.cover .brand { font-size: 40pt; font-weight: 700; color: #1f3a5f; letter-spacing: 1pt; }
+.cover .sub { font-size: 16pt; color: #333; margin-top: 4pt; }
+.cover table { font-size: 10.5pt; width: 80%; }
+.toc { page-break-after: always; }
+.toc ol { font-size: 11.5pt; line-height: 1.7; }
+.pb { page-break-before: always; }
+.small { font-size: 9.4pt; }
+.two { display: flex; gap: 8pt; }
+.two > div { flex: 1; }
+.tests td { overflow-wrap: anywhere; }
+.tests code { font-size: 8pt; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div class="top">
+    <div class="small">CSCE450201 | Design of Web-based Systems | Fall 2026</div>
+    <div class="brand">ATHAR (أثر)</div>
+    <div class="sub">Software Design Document, version 2.0 (final, Milestone 2)</div>
+    <p style="margin-top:14pt; max-width:150mm">A web platform that connects volunteers in Egypt with verified NGO activities and helps NGOs fill those activities reliably, with the advanced feature <b>Smart Fill</b>.</p>
+  </div>
+  <div>
+    <table>
+      <thead><tr><th>Team (Group 6)</th><th>Student ID</th></tr></thead>
+      <tbody>
+        <tr><td>Maissa Sobhy</td><td><span class="ph">[add ID]</span></td></tr>
+        <tr><td>Mohamed Essa</td><td><span class="ph">[add ID]</span></td></tr>
+        <tr><td>Yamen Yehya</td><td><span class="ph">[add ID]</span></td></tr>
+        <tr><td>Zeyad Ismail</td><td><span class="ph">[add ID]</span></td></tr>
+        <tr><td>Dina Zayed</td><td><span class="ph">[add ID]</span></td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>Version</th><th>Milestone</th><th>Content</th></tr></thead>
+      <tbody>
+        <tr><td>1.0</td><td>Milestone 1 (19 Nov 2026)</td><td>Initial requirements, design and frontend checks (Phase 1 proposal and canvas, Phase 2 frontend documentation).</td></tr>
+        <tr><td>2.0</td><td>Milestone 2</td><td>Completed design: backend, database, API, Smart Fill, validation, contributions. Evidence re-run on 6 December 2026.</td></tr>
+      </tbody>
+    </table>
+    <p class="small">Repository: <span class="ph">[paste GitHub link]</span> &nbsp;|&nbsp; Runnable archive: <code>ATHAR_Milestone2.zip</code></p>
+  </div>
+</section>
+
+<section class="toc">
+  <h2>Contents</h2>
+  <ol>
+    <li>Project overview: problem, goals, target users, competitive advantage, scope and exclusions</li>
+    <li>Requirements: functional and non-functional requirements, user stories, advanced-feature acceptance criteria</li>
+    <li>System design: architecture, user roles, use cases and core workflows</li>
+    <li>Database design: entities, fields, relationships, constraints, ER diagram</li>
+    <li>API and interface design: routes, authentication, examples, React components and screen flows</li>
+    <li>Implementation: stack and versions, external resources, algorithms and data structures, Smart Fill pseudocode and flowchart</li>
+    <li>Validation: test cases, results, measured performance, defects fixed, limitations, local execution</li>
+    <li>References and contributions: citations, licences, AI-use disclosure, member contributions</li>
+  </ol>
+  <p class="note">Highlighted fields (<span class="ph">like this</span>) need information only the team has: student IDs, the repository link and each member's traceable contribution. They are left blank on purpose, so no work is attributed to anyone without evidence.</p>
+</section>
+
+<h2>1. Project overview</h2>
+<h3>1.1 Problem</h3>
+<p>Volunteering in Egypt runs mostly on Instagram posts, WhatsApp groups and personal contacts. Our customer discovery (8 interviews: 6 volunteers, 1 NGO operations director, 1 CSR manager) found two linked problems:</p>
+<ul>
+  <li><b>Volunteers</b> cannot easily find trustworthy activities that fit their skills, city and free time, and are unsure what to expect on the day.</li>
+  <li><b>NGOs</b> cannot rely on sign-up numbers. One NGO needed 10,000 meals and packed 7,500 because volunteers who said yes did not all arrive, while others stood idle without a clear role.</li>
+</ul>
+<h3>1.2 Goals</h3>
+<ol>
+  <li>Let volunteers find, filter and join verified activities that fit them, and see why an activity is recommended.</li>
+  <li>Let NGOs post and manage activities and know in advance whether they will probably have enough people.</li>
+  <li>Never overbook an activity by accident or put one volunteer in two overlapping activities, even under simultaneous requests.</li>
+  <li>Keep accounts and data secure: hashed passwords, role and ownership checks, no exposed secrets.</li>
+</ol>
+<h3>1.3 Target users</h3>
+<table>
+  <thead><tr><th style="width:18%">User</th><th>Description</th><th style="width:32%">Main need</th></tr></thead>
+  <tbody>
+    <tr><td>Volunteer</td><td>University students and young professionals in Cairo, Giza, Alexandria and Mansoura.</td><td>Trusted activities that fit their schedule and skills.</td></tr>
+    <tr><td>NGO</td><td>Registered charities and community initiatives running on-site or online activities.</td><td>Enough reliable volunteers on the day, with less phoning around.</td></tr>
+    <tr><td>Admin</td><td>ATHAR staff.</td><td>Mark organisations as verified after a document check.</td></tr>
+    <tr><td>Visitor</td><td>Anyone not signed in.</td><td>Browse activities before creating an account.</td></tr>
+  </tbody>
+</table>
+<h3>1.4 Competitive advantage</h3>
+<table>
+  <thead><tr><th style="width:24%">Alternative</th><th>What it lacks that ATHAR provides</th></tr></thead>
+  <tbody>
+    <tr><td>Instagram / Facebook posts</td><td>No structured sign-up, no capacity, no verification, no matching to free time.</td></tr>
+    <tr><td>WhatsApp groups</td><td>Sign-ups are messages; no waitlist, no attendance history, no forecast for the NGO.</td></tr>
+    <tr><td>University clubs</td><td>Limited to one campus and to the club's own activities.</td></tr>
+    <tr><td>Sharek.org and similar listings</td><td>Listings without attendance-aware sign-up, explained recommendations or an audit trail of decisions.</td></tr>
+  </tbody>
+</table>
+<p>The differentiator is <b>Smart Fill</b>: conflict-free booking with an automatic waitlist, sign-ups that account for expected no-shows, and recommendations that explain themselves.</p>
+<h3>1.5 Scope and exclusions</h3>
+<div class="two">
+<div><b>In scope (Milestone 2)</b>
+<ul class="small">
+  <li>Accounts for volunteers, NGOs and an admin; JWT login and logout.</li>
+  <li>Full CRUD on activities by their owning NGO; public browsing and search.</li>
+  <li>Joining, waitlist, cancellation with automatic promotion, attendance recording.</li>
+  <li>Volunteer profile with skills, interests and weekly free hours.</li>
+  <li>Smart Fill: transactional booking, attendance-aware overbooking, forecast, explained recommendations.</li>
+  <li>Responsive React interface at phone, tablet and desktop widths.</li>
+</ul></div>
+<div><b>Excluded</b>
+<ul class="small">
+  <li>Email, SMS or push notifications and reminders.</li>
+  <li>Payments, donations and CSR billing.</li>
+  <li>Automated NGO document verification (admin flag only).</li>
+  <li>Public deployment (runs locally; deployment settings are documented).</li>
+  <li>Arabic interface (English only in this version).</li>
+  <li>Real volunteer data: all demo data is invented.</li>
+</ul></div>
+</div>
+<p class="small">Scope change since Milestone 1: Smart Fill was added as the advanced feature and the frontend moved from mock data to the real API. The business model is unchanged.</p>
+
+<h2>2. Requirements</h2>
+<h3>2.1 Functional requirements</h3>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th>Requirement</th><th style="width:24%">Implemented in</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td>Visitors can list, search (text, city, cause, urgent, skill-based) and open activities without an account.</td><td><code>GET /api/opportunities[/:id]</code>, DiscoverPage</td></tr>
+    <tr><td>FR-02</td><td>Users can register as volunteer or NGO (an NGO account also creates its organisation), log in and log out.</td><td><code>/api/auth/*</code>, Login/RegisterPage</td></tr>
+    <tr><td>FR-03</td><td>An NGO can create, update, cancel and delete its own activities; deletion is refused if anyone registered.</td><td><code>POST/PATCH/DELETE /api/opportunities</code>, PostActivity, NgoActivity</td></tr>
+    <tr><td>FR-04</td><td>A volunteer can join an activity and is either confirmed or waitlisted, with the reason shown.</td><td><code>POST /api/opportunities/:id/registrations</code>, JoinFormPage</td></tr>
+    <tr><td>FR-05</td><td>A volunteer can view, edit (transport, notes) and cancel their registrations; cancelling promotes the next eligible waitlisted volunteer.</td><td><code>/api/registrations/*</code>, MyActivitiesPage</td></tr>
+    <tr><td>FR-06</td><td>A volunteer can edit their profile, skills, interests and weekly free hours.</td><td><code>/api/profile</code>, ProfilePage</td></tr>
+    <tr><td>FR-07</td><td>A volunteer sees activities ranked for them, each with a match percentage and plain-language reasons.</td><td><code>GET /api/recommendations</code>, WhyMatch</td></tr>
+    <tr><td>FR-08</td><td>An NGO sees the roster of its activity with each volunteer's estimated reliability, and records attendance after the start time.</td><td><code>GET /api/opportunities/:id/registrations</code>, <code>PATCH /api/registrations/:id</code></td></tr>
+    <tr><td>FR-09</td><td>An NGO can switch Smart Fill on per activity and sees a forecast: chance of enough people, expected shortfall, distribution chart and advice.</td><td><code>GET /api/opportunities/:id/fill-plan</code>, AttendanceChart</td></tr>
+    <tr><td>FR-10</td><td>Every automatic registration decision is stored with its reason and visible to the volunteer and the owning NGO.</td><td><code>registration_events</code>, <code>GET /api/registrations/:id/events</code></td></tr>
+    <tr><td>FR-11</td><td>An admin can mark an organisation as verified; verified NGOs are shown with a badge and ranked higher.</td><td><code>PATCH /api/organizations/:id/verify</code></td></tr>
+  </tbody>
+</table>
+<h3>2.2 Non-functional requirements</h3>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th>Requirement</th><th style="width:30%">How it is verified</th></tr></thead>
+  <tbody>
+    <tr><td>NFR-01</td><td><b>Security:</b> passwords stored only as bcrypt hashes; JWT in an httpOnly cookie, 2-hour expiry; logout revokes all of the user's tokens.</td><td>T09, T10, T11</td></tr>
+    <tr><td>NFR-02</td><td><b>Authorization:</b> role checks on every protected route and ownership checks in the service layer.</td><td>T12, T13</td></tr>
+    <tr><td>NFR-03</td><td><b>Input safety:</b> server-side validation (zod) plus database CHECK constraints; parameterised SQL only.</td><td>T05, T06</td></tr>
+    <tr><td>NFR-04</td><td><b>Error handling:</b> consistent JSON errors with suitable status codes; no stack traces or secrets sent to users.</td><td>T07</td></tr>
+    <tr><td>NFR-05</td><td><b>Integrity under concurrency:</b> no overbooking or double-booking with simultaneous requests.</td><td>T16, T17</td></tr>
+    <tr><td>NFR-06</td><td><b>Persistence:</b> data survives a server restart.</td><td>T08</td></tr>
+    <tr><td>NFR-07</td><td><b>Responsiveness:</b> usable without horizontal scrolling at 375, 768 and 1440 px.</td><td>T03</td></tr>
+    <tr><td>NFR-08</td><td><b>Secrets:</b> configuration in environment variables, <code>.env.example</code> with placeholders, no secrets in the repository; CORS limited to the frontend origin.</td><td>Code review checklist (README §3), T13</td></tr>
+    <tr><td>NFR-09</td><td><b>Performance (measured, not claimed):</b> under the conditions in §7.3, read endpoints answer within 10 ms at the 95th percentile.</td><td>§7.3</td></tr>
+    <tr><td>NFR-10</td><td><b>Accessibility:</b> labelled form fields, keyboard focus moves to the error summary on invalid submit.</td><td>T02</td></tr>
+  </tbody>
+</table>
+<h3>2.3 Core user stories</h3>
+<table>
+  <thead><tr><th style="width:8%">ID</th><th>Story</th><th style="width:16%">Requirements</th></tr></thead>
+  <tbody>
+    <tr><td>US-1</td><td>As a <b>volunteer</b>, I want to see activities that fit my free hours, city and skills, with the reasons, so that I can choose quickly and trust the suggestion.</td><td>FR-01, FR-06, FR-07</td></tr>
+    <tr><td>US-2</td><td>As a <b>volunteer</b>, I want to join an activity and know immediately whether I am confirmed or waitlisted and why, so that I can plan my day.</td><td>FR-04, FR-10</td></tr>
+    <tr><td>US-3</td><td>As a <b>volunteer</b>, I want to cancel a place I can no longer attend, so that someone else gets it.</td><td>FR-05</td></tr>
+    <tr><td>US-4</td><td>As an <b>NGO coordinator</b>, I want to post and edit activities with a capacity, so that volunteers can sign up in a structured way.</td><td>FR-03</td></tr>
+    <tr><td>US-5</td><td>As an <b>NGO coordinator</b>, I want to know before the day whether enough people will actually come, so that I am not short-staffed like the 7,500-meal day.</td><td>FR-08, FR-09</td></tr>
+    <tr><td>US-6</td><td>As an <b>admin</b>, I want to verify organisations, so that volunteers can trust what they join.</td><td>FR-11</td></tr>
+  </tbody>
+</table>
+<h3>2.4 Acceptance criteria for the advanced feature (Smart Fill)</h3>
+<table>
+  <thead><tr><th style="width:7%">ID</th><th>Criterion</th><th style="width:30%">Test evidence</th></tr></thead>
+  <tbody>
+    <tr><td>AC1</td><td>With Smart Fill off, confirmed volunteers never exceed capacity, and no volunteer is confirmed for two overlapping activities, even under concurrent requests.</td><td>T15, T16, T17</td></tr>
+    <tr><td>AC2</td><td>A cancellation promotes the next eligible waitlisted volunteer and records why.</td><td>T14</td></tr>
+    <tr><td>AC3</td><td>With Smart Fill on, extra sign-ups are accepted only while P(at least capacity turn up) &lt; 0.90, and never beyond floor(1.25 × capacity).</td><td>T18, T19, T20</td></tr>
+    <tr><td>AC4</td><td>Recommendations are ranked by documented criteria, explained, handle a volunteer with no data, and beat a simple baseline on representative queries.</td><td>T21, T22 and §6.3</td></tr>
+    <tr><td>AC5</td><td>The NGO sees the probability of having enough volunteers, the expected shortfall and advice, and the forecast updates when capacity changes.</td><td>T20</td></tr>
+  </tbody>
+</table>
+
+<h2>3. System design</h2>
+<h3>3.1 Architecture</h3>
+<p>ATHAR is a three-tier web application. The React single-page app runs in the browser and calls the Express REST API under <code>/api</code>. During development Vite proxies <code>/api</code> to port 3001, so the browser sees one origin. The API applies a fixed middleware chain, then routes call services that hold the business rules and run parameterised SQL on PostgreSQL through a connection pool. There are no external services at runtime: fonts are bundled, and the Smart Fill and matching algorithms run inside the API process.</p>
+<div class="fig"><img src="arch.svg" style="max-height:120mm; max-width:100%"><div class="cap">Figure 1. Architecture: React, Express, PostgreSQL and external services.</div></div>
+<h3>3.2 User roles and permissions</h3>
+<table>
+  <thead><tr><th style="width:14%">Role</th><th>Can</th><th style="width:34%">Cannot</th></tr></thead>
+  <tbody>
+    <tr><td>Visitor</td><td>Browse, search and open activities; register; log in.</td><td>Join, see recommendations, open any protected page (redirected to login, API answers 401).</td></tr>
+    <tr><td>Volunteer</td><td>Everything a visitor can, plus profile, recommendations, join, edit and cancel own registrations, read the audit trail of own registrations.</td><td>Post activities or open NGO pages (403); read other volunteers' registrations (403).</td></tr>
+    <tr><td>NGO</td><td>Manage own organisation and its activities (CRUD), view rosters, record attendance, view the Smart Fill forecast.</td><td>Edit or delete another NGO's activities or read its roster (403); join activities.</td></tr>
+    <tr><td>Admin</td><td>Verify organisations.</td><td>Act as volunteer or NGO.</td></tr>
+  </tbody>
+</table>
+<h3>3.3 Use-case diagram</h3>
+<div class="fig"><img src="usecase.svg" style="max-height:125mm; max-width:100%"><div class="cap">Figure 2. Use cases by role.</div></div>
+<h3>3.4 Core workflows</h3>
+<ol>
+  <li><b>Join an activity (volunteer).</b> Discover → activity detail → join form (transport, notes) → client validation → <code>POST …/registrations</code> → one database transaction decides <i>confirmed</i> or <i>waitlisted</i> (Figure 4) → result page shows the status and reason → <i>My activities</i> shows it, with "Why this status?" reading the audit trail.</li>
+  <li><b>Cancel and promote.</b> Volunteer cancels → transaction locks the activity and the registration → status becomes <i>cancelled</i> → the earliest waitlisted volunteer without a time clash is promoted, and both events are recorded.</li>
+  <li><b>Run an activity (NGO).</b> Post activity (Smart Fill on or off) → watch the forecast while sign-ups arrive → adjust capacity if advised (raising capacity promotes the waitlist) → after the start time, mark each volunteer <i>attended</i> or <i>no-show</i>, which updates their reliability for future forecasts.</li>
+  <li><b>Session.</b> Login sets an httpOnly cookie → the app calls <code>/api/auth/session</code> on start-up to restore the user → logout increments <code>token_version</code>, so every older token is rejected.</li>
+</ol>
+
+<h2>4. Database design</h2>
+<p>PostgreSQL 16 was chosen over MongoDB because the core rules are relational and transactional: capacity, overlap and one-registration-per-activity must hold under concurrent writes, which needs row locks, foreign keys and unique constraints in one ACID transaction. The schema is in <code>server/src/db/schema.sql</code>; data persists across restarts (T08).</p>
+<div class="fig"><img src="er.svg" style="max-height:120mm; max-width:100%"><div class="cap">Figure 3. Entity-relationship diagram (crow's foot = many).</div></div>
+<h3>4.1 Entities, fields and constraints</h3>
+<table class="small">
+  <thead><tr><th style="width:17%">Entity</th><th style="width:13%">Identifier</th><th>Required fields, validation and constraints</th></tr></thead>
+  <tbody>
+    <tr><td><code>users</code></td><td>uuid, generated</td><td>email (unique, case-insensitive index), password_hash (bcrypt), full_name 3–100 chars, role ∈ {volunteer, ngo, admin}; optional phone (Egyptian mobile pattern), city from a fixed list, skills[], interests[]; token_version for logout.</td></tr>
+    <tr><td><code>availability_slots</code></td><td>serial</td><td>user_id FK (cascade), weekday 0–6 (0 = Sunday, Cairo time), start_hour 0–23, end_hour 1–24, CHECK end_hour &gt; start_hour, UNIQUE per user and slot.</td></tr>
+    <tr><td><code>organizations</code></td><td>uuid</td><td>owner_id FK, UNIQUE (one organisation per NGO account), name 3–100 chars unique case-insensitive, contact_email, verified, verified_at.</td></tr>
+    <tr><td><code>opportunities</code></td><td>uuid</td><td>organization_id FK (cascade), title 8–120, description 30–1000, cause and city from fixed lists, mode ∈ {On-site, Online}, venue 5–200, starts_at, duration_hours 1–12, capacity 1–500, required_skills[], urgent, smart_fill, status ∈ {open, cancelled, completed}. Indexes on starts_at and organization_id.</td></tr>
+    <tr><td><code>registrations</code></td><td>uuid</td><td>opportunity_id FK, user_id FK (both cascade), status ∈ {confirmed, waitlisted, cancelled, attended, no_show}, transport ∈ {own, ride-share, public}, notes ≤ 200, code unique. <b>Partial unique index</b> (opportunity_id, user_id) WHERE status ≠ cancelled.</td></tr>
+    <tr><td><code>registration_events</code></td><td>bigserial</td><td>registration_id FK (cascade), event, detail jsonb (reason, probability), created_at. Append-only audit trail.</td></tr>
+  </tbody>
+</table>
+<h3>4.2 Integrity rules beyond the schema</h3>
+<ul>
+  <li><b>No overbooking and no double-booking:</b> enforced inside the registration transaction with <code>SELECT … FOR UPDATE</code> on the volunteer row, then the activity row (always in that order, which prevents deadlocks). Promotion uses <code>FOR UPDATE SKIP LOCKED</code>.</li>
+  <li><b>Overlap rule:</b> two confirmed activities of one volunteer must not satisfy <code>startA &lt; endB AND startB &lt; endA</code>; back-to-back activities are allowed.</li>
+  <li><b>Edit rules:</b> capacity cannot drop below the confirmed count; the time is locked once anyone is confirmed; an activity with registrations cannot be deleted (cancel it instead, which cancels and records every registration).</li>
+  <li><b>Validation twice:</b> zod gives field-level messages; database CHECK constraints are the last line of defence, and their errors are translated into 400 or 409 by the error handler.</li>
+</ul>
+
+<h2>5. API and interface design</h2>
+<h3>5.1 Authentication</h3>
+<p>Login and registration set a JWT (HS256, signed with <code>JWT_SECRET</code>) in an httpOnly cookie <code>athar_token</code>, SameSite=Lax, Secure in production. API tools may send it as <code>Authorization: Bearer</code>. Tokens expire after <code>JWT_EXPIRES_IN_SECONDS</code> (default 7200 s); the API then answers 401 and the app sends the user to login. Each token carries the user's <code>token_version</code>; logout increments it, so every earlier token stops working immediately. Cookie-authenticated writes from an unexpected <code>Origin</code> are refused with 403, and login and registration are rate-limited (429).</p>
+<h3>5.2 Routes</h3>
+<table class="small">
+  <thead><tr><th style="width:7%">Method</th><th style="width:31%">Route</th><th>Purpose</th><th style="width:15%">Auth</th></tr></thead>
+  <tbody>
+    <tr><td>POST</td><td><code>/api/auth/register</code></td><td>Create volunteer or NGO account (NGO also creates organisation)</td><td>None</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/login</code></td><td>Log in, set cookie</td><td>None</td></tr>
+    <tr><td>POST</td><td><code>/api/auth/logout</code></td><td>Log out and revoke all tokens</td><td>Any user</td></tr>
+    <tr><td>GET</td><td><code>/api/auth/me</code>, <code>/api/auth/session</code></td><td>Current user (401 / null when signed out)</td><td>Any / optional</td></tr>
+    <tr><td>GET</td><td><code>/api/opportunities</code></td><td><b>Read</b> list with filters <code>q, city, cause, urgent, skillBased, limit, offset</code></td><td>Public</td></tr>
+    <tr><td>GET</td><td><code>/api/opportunities/:id</code></td><td><b>Read</b> one</td><td>Public</td></tr>
+    <tr><td>POST</td><td><code>/api/opportunities</code></td><td><b>Create</b> activity</td><td>NGO</td></tr>
+    <tr><td>PATCH</td><td><code>/api/opportunities/:id</code></td><td><b>Update</b> or cancel own activity</td><td>NGO owner</td></tr>
+    <tr><td>DELETE</td><td><code>/api/opportunities/:id</code></td><td><b>Delete</b> own activity with no registrations</td><td>NGO owner</td></tr>
+    <tr><td>GET</td><td><code>/api/opportunities/mine</code></td><td>All activities of my organisation</td><td>NGO</td></tr>
+    <tr><td>POST</td><td><code>/api/opportunities/:id/registrations</code></td><td>Join (confirmed or waitlisted with reason)</td><td>Volunteer</td></tr>
+    <tr><td>GET</td><td><code>/api/opportunities/:id/registrations</code></td><td>Roster with reliability</td><td>NGO owner</td></tr>
+    <tr><td>GET</td><td><code>/api/registrations/me</code></td><td>My registrations and waitlist positions</td><td>Volunteer</td></tr>
+    <tr><td>PATCH</td><td><code>/api/registrations/:id</code></td><td>Edit own notes/transport; NGO records attendance</td><td>Owner</td></tr>
+    <tr><td>DELETE</td><td><code>/api/registrations/:id</code></td><td>Cancel; promotes waitlist</td><td>Volunteer owner</td></tr>
+    <tr><td>GET</td><td><code>/api/registrations/:id/events</code></td><td>Audit trail</td><td>Owner</td></tr>
+    <tr><td>GET/PATCH</td><td><code>/api/profile</code></td><td>Profile and free hours</td><td>Volunteer</td></tr>
+    <tr><td>GET/PATCH</td><td><code>/api/organizations/me</code></td><td>My organisation</td><td>NGO</td></tr>
+    <tr><td>PATCH</td><td><code>/api/organizations/:id/verify</code></td><td>Verify organisation</td><td>Admin</td></tr>
+    <tr><td>GET</td><td><code>/api/recommendations</code></td><td>Ranked activities with reasons (Smart Fill)</td><td>Volunteer</td></tr>
+    <tr><td>GET</td><td><code>/api/opportunities/:id/fill-plan</code></td><td>Attendance forecast and advice (Smart Fill)</td><td>NGO owner</td></tr>
+    <tr><td>GET</td><td><code>/api/health</code></td><td>Liveness and database check</td><td>Public</td></tr>
+  </tbody>
+</table>
+<p class="small">Full request bodies and real success and error responses for every route are in <code>docs/API.md</code>, generated from a live run. The executable collection is <code>docs/ATHAR.postman_collection.json</code> (31 requests, 38 assertions).</p>
+<h3>5.3 Request and response examples</h3>
+<pre>POST /api/opportunities/{id}/registrations        Cookie: athar_token=…   (volunteer)
+{ "transport": "public", "notes": "Can stay late" }
+
+201 Created   (real response from docs/API.md, ids shortened)
+{ "registration": { "id": "46f5b69e-…", "status": "confirmed", "code": "ATH-XF2K66", "opportunityId": "61d8187c-…" },
+  "decision": { "accept": true, "reason": "overbooked_to_cover_expected_no_shows", "probability": 0.024 } }
+
+409 Conflict   (same volunteer joins again)
+{ "error": { "code": "ALREADY_REGISTERED", "message": "You are already signed up for this activity.", "requestId": "dffd20b9-…" } }</pre>
+<pre>POST /api/opportunities   (volunteer token)          → 403 { "error": { "code": "FORBIDDEN", "message": "This action is only available to: ngo." } }
+POST /api/opportunities   { cause:"Sports", capacity:0, startsAt: past }  (NGO)
+→ 400 { "error": { "code": "VALIDATION_ERROR", "details": [ { "field": "cause", … },
+        { "field": "startsAt", "message": "The start time must be in the future." }, { "field": "capacity", … } ] } }</pre>
+<p>Status codes used: 200, 201, 204, 400 (validation, malformed JSON or id), 401 (not signed in, expired or revoked token, wrong credentials), 403 (wrong role, not owner, wrong origin), 404, 409 (business-rule conflicts), 429 (rate limit), 500 (generic body; the stack trace goes only to the server log).</p>
+
+<h3>5.4 React components and screens</h3>
+<table class="small">
+  <thead><tr><th style="width:17%">Route</th><th style="width:22%">Page</th><th>Purpose and main components</th><th style="width:12%">Access</th></tr></thead>
+  <tbody>
+    <tr><td><code>/</code></td><td>DiscoverPage</td><td>Recommended section (WhyMatch), FilterBar, OpportunityCard grid, SpotsMeter, VerifiedBadge</td><td>Public</td></tr>
+    <tr><td><code>/opportunities/:id</code></td><td>OpportunityDetailPage</td><td>Details, places left, Smart Fill explanation, join button</td><td>Public</td></tr>
+    <tr><td><code>/opportunities/:id/join</code></td><td>JoinFormPage</td><td>FormField, ErrorSummary, result with reason</td><td>Volunteer</td></tr>
+    <tr><td><code>/login</code>, <code>/register</code></td><td>LoginPage, RegisterPage</td><td>Forms with field errors; role choice</td><td>Public</td></tr>
+    <tr><td><code>/my-activities</code></td><td>MyActivitiesPage</td><td>Registrations, waitlist position, cancel, "Why this status?"</td><td>Volunteer</td></tr>
+    <tr><td><code>/profile</code></td><td>ProfilePage</td><td>Skills, interests, weekly free hours, reliability</td><td>Volunteer</td></tr>
+    <tr><td><code>/ngo</code></td><td>NgoDashboardPage</td><td>Own activities with fill status</td><td>NGO</td></tr>
+    <tr><td><code>/ngo/activities/:id</code></td><td>NgoActivityPage</td><td>Edit form, AttendanceChart forecast, roster, attendance</td><td>NGO</td></tr>
+    <tr><td><code>/post</code></td><td>PostActivityPage</td><td>Create form with Smart Fill switch</td><td>NGO</td></tr>
+    <tr><td><code>/about</code>, <code>*</code></td><td>AboutPage, NotFoundPage</td><td>Static pages</td><td>Public</td></tr>
+  </tbody>
+</table>
+<p class="small">Shared: Navbar, Footer, PageHeader, StatusMessage (loading, empty, error), RequireRole (route guard), AuthContext (session), <code>api/client.js</code> (fetch wrapper with credentials and error mapping), <code>useAsync</code> hook.</p>
+<h3>5.5 Major screen flows</h3>
+<div class="two">
+  <div class="fig"><img src="discover-volunteer-1440.png" style="width:100%; border:0.6pt solid #ccc"><div class="cap">Figure 5a. Discover with recommendations and reasons.</div></div>
+  <div class="fig"><img src="join-smartfill-1440.png" style="width:100%; border:0.6pt solid #ccc"><div class="cap">Figure 5b. Join result: confirmed by Smart Fill.</div></div>
+</div>
+<div class="two">
+  <div class="fig"><img src="ngo-fill-plan-1440.png" style="width:100%; border:0.6pt solid #ccc"><div class="cap">Figure 5c. NGO forecast and advice.</div></div>
+  <div class="fig"><img src="join-invalid-1440.png" style="width:100%; border:0.6pt solid #ccc"><div class="cap">Figure 5d. Invalid submit: error summary.</div></div>
+</div>
+<p class="small">Volunteer flow: Discover → Detail → Join → Result → My activities. NGO flow: Dashboard → Post activity → Manage (forecast, roster, attendance). Unauthenticated access to protected routes redirects to Login and returns afterwards.</p>
+
+<h2>6. Implementation</h2>
+<h3>6.1 Stack and dependency versions</h3>
+<table class="small">
+  <thead><tr><th>Layer</th><th>Package (exact version, pinned with lockfiles)</th></tr></thead>
+  <tbody>
+    <tr><td>Runtime and database</td><td>Node.js ≥ 20 (tested on 22.23.5), PostgreSQL ≥ 14 (tested on 16.15)</td></tr>
+    <tr><td>Backend</td><td>express 5.3.0, pg 8.23.1, bcrypt 6.0.0, jsonwebtoken 9.0.3, zod 4.6.7, helmet 8.3.0, cors 2.8.6, cookie-parser 1.4.7, express-rate-limit 8.7.5, dotenv 18.0.10</td></tr>
+    <tr><td>Frontend</td><td>react 18.3.1, react-dom 18.3.1, react-router-dom 6.28.0, bootstrap 5.3.3, vite 5.4.11, @vitejs/plugin-react 4.3.4, @fontsource-variable/figtree 5.1.1, @fontsource-variable/bricolage-grotesque 5.1.1</td></tr>
+    <tr><td>Testing and tools</td><td>Node built-in test runner (<code>node --test</code>), newman 6 (Postman CLI), Playwright (browser checks), Docker image postgres:16 (optional)</td></tr>
+  </tbody>
+</table>
+<h3>6.2 External resources</h3>
+<p>No external API is called at runtime. Fonts are installed from npm and served locally. The demo data in <code>server/src/db/seed.js</code> is invented (names, emails on the reserved <code>.test</code> domain, attendance histories), so no real personal data is stored.</p>
+<h3>6.3 Algorithms and data structures</h3>
+<p><b>(a) Reliability estimate.</b> Each volunteer's chance of turning up is the posterior mean of a Beta(7, 3) prior updated with their recorded history: <code>p = (attended + 7) / (attended + no_show + 10)</code>. New volunteers start at 0.70, and one no-show moves a new volunteer only to 0.636.</p>
+<p><b>(b) Attendance distribution.</b> The number of confirmed volunteers who turn up is a sum of independent Bernoulli variables with different probabilities (a Poisson-binomial distribution). It is computed exactly with dynamic programming over an array <code>dist[k] = P(exactly k turn up)</code>: for each volunteer, <code>next[k] += dist[k]·(1−p)</code> and <code>next[k+1] += dist[k]·p</code>. Time O(n²), memory O(n) for n confirmed volunteers (n ≤ 625 because capacity ≤ 500). A unit test checks it against brute-force enumeration (T21).</p>
+<p><b>(c) Acceptance policy.</b> With Smart Fill on and the activity at capacity N, one more volunteer is accepted only if confirmed &lt; floor(1.25·N) and P(at least N turn up) &lt; 0.90. Because floor(1.25·N) = N for N ≤ 3, activities that need fewer than 4 people are never overbooked; the NGO is told the target is not reachable.</p>
+<p><b>(d) Match score.</b> For each open activity: score = 0.30·skill + 0.20·availability + 0.15·location + 0.15·cause + 0.10·urgency + 0.10·trust, each part in [0, 1], multiplied by 0.85 if the activity is full. Availability is the share of the activity's hours covered by the volunteer's weekly slots in Cairo time. Missing data gets neutral values (cold start). Activities that clash, are past or cancelled, or are already joined are removed. Each part above a threshold produces a plain-language reason.</p>
+<p class="small"><b>Evaluation (re-run 6 Dec 2026, deterministic seeds).</b> On 5 hand-labelled queries the ranker puts the expected activity first 5/5 times; soonest-first gets 0/5. On a simulated population of 400 volunteers and 60 activities: NDCG@5 0.619 (soonest-first 0.131, random 0.129). A proposed "outside free hours" penalty lowered NDCG@5 to 0.533 and was rejected. Sign-up simulation, 10,000 events per cell, capacity 20: fully staffed in 1.3% of events with fixed capacity, 47.8% with flat 20% overbooking, 63.7% with Smart Fill; at capacity 10 Smart Fill (57.1%) equals flat overbooking (57.4%) because the 125% cap binds. All of this uses synthetic behaviour.</p>
+<h3>6.4 Smart Fill pseudocode</h3>
+<pre>function join(volunteerId, activityId, body):
+  BEGIN
+    lock volunteer row FOR UPDATE              -- serialises this volunteer's joins
+    opp ← lock activity row FOR UPDATE         -- serialises joins for this activity
+    if opp missing → ROLLBACK, 404
+    if opp.status ≠ open or opp.starts_at ≤ now → ROLLBACK, 409 ACTIVITY_CLOSED
+    if live registration (volunteer, activity) exists → ROLLBACK, 409 ALREADY_REGISTERED
+    if volunteer has confirmed activity overlapping [starts_at, starts_at + duration) → ROLLBACK, 409 TIME_CONFLICT
+    probs ← [reliability(v) for v in confirmed volunteers of opp]
+    decision ← decideAcceptance(opp.capacity, opp.smart_fill, probs)
+    status ← decision.accept ? confirmed : waitlisted
+    insert registration(status); insert registration_event(status, decision.reason, decision.probability)
+  COMMIT → 201 { registration, decision }
+
+function decideAcceptance(N, smartFill, probs):
+  if |probs| &lt; N                 → accept, "spot_available"
+  if not smartFill               → waitlist, "full"
+  if |probs| ≥ floor(1.25·N)     → waitlist, "overbook_limit_reached"
+  P ← Σ_{k≥N} PoissonBinomial(probs)[k]
+  if P ≥ 0.90                    → waitlist, "target_confidence_met"
+  else                           → accept, "overbooked_to_cover_expected_no_shows"</pre>
+<div class="fig"><img src="flow.svg" style="max-height:175mm; max-width:100%"><div class="cap">Figure 4. Smart Fill join decision flowchart.</div></div>
+
+<h2 class="pb">7. Validation</h2>
+<p>All results below were produced on <b>6 December 2026</b> on PostgreSQL 16.15 and Node 22.23.5: <code>npm test</code> 47/47 passing, newman 31 requests and 38 assertions with 0 failures, and Playwright 25/25 checks passing. Raw outputs are in <code>docs/evidence/</code>. "Automated" tests run with <code>npm test</code>; "E2E" checks run with <code>node e2e/run.mjs</code>; the test name in the last column is the exact name in the output.</p>
+<h3>7.1 Test cases</h3>
+<table class="tests" style="font-size:8.4pt; table-layout:fixed">
+  <colgroup><col style="width:5%"><col style="width:9%"><col style="width:17%"><col style="width:20%"><col style="width:20%"><col style="width:22%"><col style="width:7%"></colgroup>
+  <thead><tr><th>ID</th><th>Req.</th><th>Input / precondition</th><th>Steps</th><th>Expected result</th><th>Actual result (source)</th><th>Status</th></tr></thead>
+  <tbody>
+    <tr><td colspan="7"><b>Frontend</b></td></tr>
+    <tr><td>T01</td><td>FR-01, FR-02</td><td>Seeded data; signed out</td><td>Open <code>/</code>; then open <code>/my-activities</code></td><td>Activities from the API are listed; protected page redirects to login</td><td>≥ 8 cards listed; redirected to <code>/login</code> (E2E "anonymous: Discover lists…", "…protected page redirects to login")</td><td class="pass">Pass</td></tr>
+    <tr><td>T02</td><td>FR-02, FR-04, NFR-10</td><td>Register and join forms</td><td>Submit both forms empty; submit register with weak password</td><td>Error summary and field errors; weak password rejected; nothing saved</td><td>Summary and field errors shown; weak password rejected (E2E "register: empty submit…", "join form: invalid submit shows summary", "register: weak password rejected")</td><td class="pass">Pass</td></tr>
+    <tr><td>T03</td><td>NFR-07</td><td>Viewports 375, 768 px</td><td>Open Discover and the NGO forecast page at each width</td><td>No horizontal scrolling; no console errors</td><td>No horizontal scroll at 375 and 768; no console or page errors (E2E, 4 checks)</td><td class="pass">Pass</td></tr>
+    <tr><td colspan="7"><b>API and data</b></td></tr>
+    <tr><td>T04</td><td>FR-03</td><td>NGO token; valid activity body</td><td>POST, GET one, list with filters, PATCH title, GET again</td><td>201 created; 200 reads include it; 200 update visible on next read</td><td>201 / 200 / 200 as expected (Automated "creates an activity (201)…", "reads one and lists…", "updates (200)…")</td><td class="pass">Pass</td></tr>
+    <tr><td>T05</td><td>NFR-03</td><td>cause "Sports", capacity 0, past start</td><td>POST <code>/api/opportunities</code></td><td>400 VALIDATION_ERROR with one entry per field</td><td>400 with details for cause, startsAt, capacity (Automated "…validates input on the server (400)")</td><td class="pass">Pass</td></tr>
+    <tr><td>T06</td><td>NFR-03</td><td>Search text <code>'; DROP TABLE users; --</code> and <code>100%</code></td><td>GET <code>/api/opportunities?q=…</code></td><td>Treated as text: no extra rows, no error</td><td>200, tables intact, no extra rows (Automated "treats search text as data, not SQL", "escapes LIKE wildcards…")</td><td class="pass">Pass</td></tr>
+    <tr><td>T07</td><td>NFR-04</td><td>Malformed id, unknown id, unknown route, broken JSON</td><td>Send each request</td><td>400 / 404 / 404 / 400 as JSON with no stack trace</td><td>As expected; body has no file paths (Automated "rejects a malformed id (400) and an unknown id (404)", "returns JSON 404… without stack traces")</td><td class="pass">Pass</td></tr>
+    <tr><td>T08</td><td>NFR-06</td><td>Activity created by server process 1</td><td>Close process and pool; start a new app and pool on the same database; GET it</td><td>Record still present and unchanged</td><td>Present after restart (Automated "data persists across a server restart…")</td><td class="pass">Pass</td></tr>
+    <tr><td>T09</td><td>FR-03</td><td>Activity with one registration; another with none</td><td>DELETE both</td><td>409 HAS_REGISTRATIONS; 204 for the empty one</td><td>409 then 204 (Automated "refuses to delete an activity that has registrations (409)…")</td><td class="pass">Pass</td></tr>
+    <tr><td colspan="7"><b>Access control</b></td></tr>
+    <tr><td>T10</td><td>FR-02, NFR-01</td><td>Registered user</td><td>Log in with correct password; read <code>/me</code>; log in with wrong password and with unknown email</td><td>200 + httpOnly cookie; then identical 401 for both failures</td><td>Cookie set with HttpOnly; same 401 message for both (Automated "logs in with an httpOnly cookie…", "gives the same error…")</td><td class="pass">Pass</td></tr>
+    <tr><td>T11</td><td>NFR-01</td><td>Logged-in token copied before logout</td><td>Logout; reuse the old token; send tampered and missing tokens</td><td>All 401</td><td>401 for each (Automated "logout revokes the token everywhere", "rejects tampered and missing tokens")</td><td class="pass">Pass</td></tr>
+    <tr><td>T12</td><td>NFR-02</td><td>Anonymous user; volunteer token</td><td>POST <code>/api/opportunities</code> as each; volunteer opens <code>/ngo</code> in the UI</td><td>401 anonymous; 403 volunteer; UI role guard message</td><td>401 / 403; guard shown (Automated "anonymous users cannot post…", "volunteers cannot post…"; E2E "volunteer cannot open the NGO area")</td><td class="pass">Pass</td></tr>
+    <tr><td>T13</td><td>NFR-02, NFR-08</td><td>Two NGOs; two volunteers; foreign Origin header</td><td>NGO B edits/deletes NGO A's activity; volunteer B reads volunteer A's registration; login request sent with <code>Origin: https://evil.example</code></td><td>403 for all</td><td>403 for all (Automated "an NGO cannot edit or delete another NGO's activity", "keeps volunteers out of each other's registrations", "rejects requests from an unexpected browser origin")</td><td class="pass">Pass</td></tr>
+    <tr><td colspan="7"><b>Advanced feature (Smart Fill)</b></td></tr>
+    <tr><td>T14</td><td>AC2, FR-05, FR-10</td><td>Capacity 2, Smart Fill off; 3 volunteers</td><td>3 join; first confirmed cancels</td><td>2 confirmed + 1 waitlisted; after cancel the waitlisted one is confirmed; events recorded</td><td>As expected, promotion event stored (Automated "confirms until capacity, then waitlists, and promotes automatically…"; E2E "audit trail explains the decision")</td><td class="pass">Pass</td></tr>
+    <tr><td>T15</td><td>AC1 (conflict)</td><td>Volunteer confirmed 10:00–13:00 UTC on one day</td><td>Join a 12:00–14:00 activity; then a 13:00–15:00 activity</td><td>409 TIME_CONFLICT; back-to-back accepted</td><td>409 then 201 (Automated "prevents double-booking overlapping activities (409), but allows back-to-back ones")</td><td class="pass">Pass</td></tr>
+    <tr><td>T16</td><td>AC1, NFR-05 (concurrency)</td><td>Capacity 10, Smart Fill off; 40 new volunteers</td><td>Send 40 join requests at the same time</td><td>Exactly 10 confirmed, 30 waitlisted, no 5xx</td><td>10 / 30 / 0 errors (Automated "40 volunteers racing for 10 spots…")</td><td class="pass">Pass</td></tr>
+    <tr><td>T17</td><td>AC1, NFR-05</td><td>One volunteer, two overlapping activities</td><td>Join both simultaneously, 5 rounds</td><td>Exactly one confirmed each round</td><td>One confirmed in every round (Automated "the same volunteer racing for two overlapping activities gets exactly one")</td><td class="pass">Pass</td></tr>
+    <tr><td>T18</td><td>AC3 (normal)</td><td>Capacity 4, Smart Fill on; 7 volunteers each with 6 recorded no-shows (reliability 0.44)</td><td>The 7 volunteers join one after another</td><td>1st–4th confirmed; 5th confirmed with reason "overbooked_to_cover_expected_no_shows"; 6th waitlisted with "overbook_limit_reached" (floor(1.25×4) = 5)</td><td>As expected (Automated "accepts extra sign-ups when confirmed volunteers are likely to no-show, up to 125%…"; E2E "Smart Fill confirms a volunteer although the activity is full")</td><td class="pass">Pass</td></tr>
+    <tr><td>T19</td><td>AC3 (boundary)</td><td>Capacity 8, Smart Fill on; 30 new volunteers. Capacity 2, Smart Fill off; 3 unreliable volunteers.</td><td>30 joins sent at the same time; then 3 joins to the capacity-2 activity</td><td>Between 8 and 10 confirmed (limit floor(1.25×8) = 10); with Smart Fill off: confirmed, confirmed, waitlisted</td><td>8 ≤ confirmed ≤ 10; [confirmed, confirmed, waitlisted] (Automated "Smart Fill never exceeds 125% of capacity even under a burst", "does not overbook when Smart Fill is off")</td><td class="pass">Pass</td></tr>
+    <tr><td>T20</td><td>AC5, FR-09</td><td>Capacity 8, Smart Fill on, 8 confirmed reliable volunteers; a second NGO</td><td>Owner opens the forecast; other NGO requests it; in the UI change capacity</td><td>Probability of enough people between 0.3 and 0.6, extra sign-ups advised; 403 for the other NGO; forecast changes with capacity</td><td>As expected (Automated "gives the NGO a forecast with advice"; E2E "NGO: forecast chart and advice visible", "…changing capacity updates the forecast")</td><td class="pass">Pass</td></tr>
+    <tr><td>T21</td><td>AC3, AC4</td><td>Random probability vectors; empty profile</td><td>Compare DP distribution with brute force; score activities for a new volunteer</td><td>Same distribution, sums to 1; finite ordered scores without errors</td><td>Match to floating-point tolerance; cold-start scores finite (Automated "attendance distribution matches brute-force…", "uses neutral values for a brand-new volunteer…")</td><td class="pass">Pass</td></tr>
+    <tr><td>T22</td><td>AC4, FR-07</td><td>Volunteer with a joined and a clashing activity</td><td>GET <code>/api/recommendations</code>; anonymous call</td><td>Ranked list with reasons, without clashes or joined ones; 401 when anonymous</td><td>As expected (Automated "ranks open activities with reasons, hides clashes, and needs a volunteer login")</td><td class="pass">Pass</td></tr>
+  </tbody>
+</table>
+<p class="small">The table covers the 22 cases the brief asks for by area. The full suite has 47 automated tests, 25 browser checks and 38 API-collection assertions; every one passed on 6 December 2026.</p>
+
+<h3>7.2 Advanced-feature results against baselines</h3>
+<table class="small">
+  <thead><tr><th>Sign-up policy (capacity 20, 10,000 simulated events)</th><th>Fully staffed</th><th>Avg missing volunteers</th><th>Crowded (≥ +15%)</th></tr></thead>
+  <tbody>
+    <tr><td>A. Fixed capacity</td><td>1.3%</td><td>3.95</td><td>0.0%</td></tr>
+    <tr><td>B. Flat 20% overbooking</td><td>47.8%</td><td>1.16</td><td>3.5%</td></tr>
+    <tr><td><b>C. Smart Fill (ATHAR, cap 125%)</b></td><td><b>63.7%</b></td><td><b>0.72</b></td><td>10.3%</td></tr>
+    <tr><td>D. Smart Fill, cap 150% (sensitivity)</td><td>97.6%</td><td>0.04</td><td>77.7%</td></tr>
+  </tbody>
+</table>
+<p class="small">Smart Fill trades a little crowding for much better staffing. With a 15% chance of a shared shock (show-up × 0.7), Smart Fill still staffs 54.1% of events, against 40.1% for flat overbooking. Full tables: <code>docs/evidence/fill-policy-simulation.md</code> and <code>matching-evaluation.md</code>.</p>
+
+<h3>7.3 Measured performance</h3>
+<p>Conditions: one API process and PostgreSQL 16 on the same machine (2 vCPU Intel Xeon 2.3 GHz, 7 GB RAM, Linux), seeded demo data, loopback network, 200 sequential requests per row after 10 warm-up requests. Script: <code>npm run measure:latency</code>; output in <code>docs/evidence/latency.md</code>.</p>
+<table class="small">
+  <thead><tr><th>Request</th><th>p50 (ms)</th><th>p95 (ms)</th><th>max (ms)</th></tr></thead>
+  <tbody>
+    <tr><td>GET /api/opportunities (list, public)</td><td>2.8</td><td>5.2</td><td>12.1</td></tr>
+    <tr><td>GET /api/opportunities/:id (one)</td><td>1.7</td><td>3.7</td><td>8.9</td></tr>
+    <tr><td>GET /api/recommendations (volunteer)</td><td>4.2</td><td>7.3</td><td>11.2</td></tr>
+    <tr><td>GET /api/opportunities/:id/fill-plan (NGO)</td><td>2.1</td><td>4.1</td><td>9.4</td></tr>
+    <tr><td>50 simultaneous GET /api/opportunities</td><td>141.5</td><td>150.0</td><td>150.6</td></tr>
+  </tbody>
+</table>
+<p class="small">These numbers hold only for this machine and data size (14 volunteers, about 12 activities); they are not a scalability claim. The burst row shows requests queueing on a single Node process and the default pool of 10 connections.</p>
+
+<h3>7.4 Defects found and fixed</h3>
+<table class="small">
+  <thead><tr><th style="width:5%">#</th><th>Defect</th><th style="width:27%">Found by</th><th style="width:25%">Fix</th></tr></thead>
+  <tbody>
+    <tr><td>D1</td><td>Gold-set activities for the ranking evaluation were on the wrong weekday, so expected answers contradicted volunteers' free days.</td><td>A ranking tweak looked worse; inspecting the data</td><td>Dates corrected in <code>evaluate-matching.js</code></td></tr>
+    <tr><td>D2</td><td>Proposed "outside free hours" penalty made ranking worse (NDCG@5 0.619 → 0.533).</td><td>Re-running the evaluation</td><td>Rejected; kept as documented experiment</td></tr>
+    <tr><td>D3</td><td>Wrong test expectations: overbooking at capacity 2, unreachable 90% target, an off-by-equality boundary (&gt; 0.85), a limit above 20.</td><td>First full test run</td><td>Tests corrected; capacity &lt; 4 rule documented and shown to NGOs</td></tr>
+    <tr><td>D4</td><td>Postman stack-trace check matched the legitimate text "Use at least 8 characters".</td><td>newman run</td><td>Check replaced with file-path and node_modules patterns</td></tr>
+    <tr><td>D5</td><td>Sticky header hid the focused error summary on phones; logo touched the screen edge; keyboard focus not moved on error.</td><td>Playwright screenshots at 375/768/1440 px</td><td>Scroll padding, navbar padding, focus management</td></tr>
+    <tr><td>D6</td><td>The frontend README still described Milestone 1 mock data.</td><td>Checking deliverables against requirements</td><td>README rewritten for the connected app</td></tr>
+  </tbody>
+</table>
+
+<h3>7.5 Remaining limitations</h3>
+<ul class="small">
+  <li><b>Synthetic evaluation:</b> the policy and ranking results use simulated behaviour, not real volunteers. A pilot with one NGO is the next step.</li>
+  <li><b>Independence assumption:</b> the forecast treats no-shows as independent; weather, exams or strikes make them correlated, and the shock scenario shows coverage falls.</li>
+  <li><b>Judgement-call parameters:</b> the 0.90 target and 125% cap are not optimised; activities needing fewer than 4 people cannot be overbooked.</li>
+  <li><b>Fairness:</b> attendance history can disadvantage someone with a few bad days; mitigated by the prior, visible reasons and the waitlist.</li>
+  <li><b>Other gaps:</b> no notifications, manual NGO verification, in-memory rate limit (single server), fixed Cairo time zone, English only, not deployed publicly.</li>
+</ul>
+
+<h3>7.6 Local execution instructions</h3>
+<pre># Requirements: Node.js 20+, PostgreSQL 14+ (or Docker)
+docker compose up -d                      # PostgreSQL on 5432 (local development credentials)
+cd server &amp;&amp; cp .env.example .env         # set DATABASE_URL and a long random JWT_SECRET
+npm install &amp;&amp; npm run db:reset &amp;&amp; npm start          # API on http://localhost:3001
+cd ../client &amp;&amp; npm install &amp;&amp; npm run dev            # app on http://localhost:5173
+# Tests (needs an empty database named athar_test):  cd server &amp;&amp; npm test
+# Evidence: npm run eval:matching | npm run eval:fill | npm run measure:latency
+# API collection: npx newman run docs/ATHAR.postman_collection.json
+# Demo accounts (invented): vol13@athar.test, ngo1@athar.test, admin@athar.test   password: Demo-Pass-123</pre>
+<p class="small">Production settings (HTTPS, <code>COOKIE_SECURE=true</code>, <code>FRONTEND_ORIGIN</code>, <code>VITE_API_URL</code>) are in the README. Never run the seed in production.</p>
+
+<h2 class="pb">8. References and contributions</h2>
+<h3>8.1 Citations</h3>
+<ol class="small">
+  <li>Järvelin, K. and Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. <i>ACM Transactions on Information Systems</i>, 20(4), 422–446. (NDCG used in §6.3.)</li>
+  <li>Wang, Y. H. (1993). On the number of successes in independent trials. <i>Statistica Sinica</i>, 3(2), 295–312. (Poisson-binomial distribution.)</li>
+  <li>OWASP Foundation. <i>Password Storage Cheat Sheet</i> and <i>Authentication Cheat Sheet</i>. cheatsheetseries.owasp.org. (Hashing, generic login errors.)</li>
+  <li>PostgreSQL Global Development Group. <i>PostgreSQL 16 Documentation</i>: explicit locking (SELECT … FOR UPDATE, SKIP LOCKED), constraints and partial indexes. postgresql.org/docs/16.</li>
+  <li>Express, React, React Router, Vite and Bootstrap official documentation (expressjs.com, react.dev, reactrouter.com, vite.dev, getbootstrap.com).</li>
+  <li>Team ATHAR (2026). Customer discovery interviews (8), Business Model Canvas and Value Proposition Canvases, Entrepreneurship course, Group 6.</li>
+</ol>
+<h3>8.2 Asset and dataset licences</h3>
+<table class="small">
+  <thead><tr><th>Item</th><th>Licence</th></tr></thead>
+  <tbody>
+    <tr><td>express, pg, bcrypt, jsonwebtoken, zod, helmet, cors, cookie-parser, express-rate-limit, react, react-dom, react-router-dom, bootstrap, vite, @vitejs/plugin-react</td><td>MIT</td></tr>
+    <tr><td>dotenv</td><td>BSD-2-Clause</td></tr>
+    <tr><td>Figtree and Bricolage Grotesque fonts (@fontsource-variable)</td><td>SIL Open Font License 1.1</td></tr>
+    <tr><td>PostgreSQL</td><td>PostgreSQL Licence (permissive)</td></tr>
+    <tr><td>Icons and favicon</td><td>Drawn for this project (inline SVG in <code>Icons.jsx</code>)</td></tr>
+    <tr><td>Demo dataset (<code>seed.js</code>) and simulation data</td><td>Invented by the team for this project; no real personal data</td></tr>
+  </tbody>
+</table>
+<h3>8.3 AI-use disclosure</h3>
+<table class="small">
+  <thead><tr><th style="width:22%">Item</th><th>Details</th></tr></thead>
+  <tbody>
+    <tr><td>Tool</td><td>Claude (Anthropic), in the claude.ai interface with code execution. Milestone 2 code: 28–29 November 2026 (model as recorded in the Phase 4 report). This SDD, the latency script and the re-run of all evidence: 6 December 2026, Claude Opus 5.5.</td></tr>
+    <tr><td>What AI produced</td><td>Most of the backend, frontend integration, tests, evaluation scripts, API documentation, Postman collection and this document's first draft.</td></tr>
+    <tr><td>Prompts</td><td>The course requirements and team material were given as input; main prompts are quoted in the Phase 4 report §3.1. Full prompts and outputs: exported transcript <span class="ph">[add link or file name]</span>.</td></tr>
+    <tr><td>Observed failures</td><td>Defects D1–D4 in §7.4 came from AI output and were caught only by running code and inspecting results. Details and limits: Phase 4 report §3.2–3.3.</td></tr>
+    <tr><td>Verification</td><td>Every number in this document comes from a command listed in §7.6 and a saved output in <code>docs/evidence/</code>.</td></tr>
+  </tbody>
+</table>
+<h3>8.4 Member contributions</h3>
+<p class="small">Each entry must point to traceable evidence: a commit, an issue, a test result or a before-and-after example. No percentages of authorship are given, as the brief requires. Documented team inputs before Milestone 2: customer discovery (8 interviews), the problem statement, the Business Model and Value Proposition Canvases, the prototype page, and the decision to build an advanced feature around the 10,000 vs 7,500 meals finding.</p>
+<table class="small">
+  <thead><tr><th style="width:17%">Member</th><th>Contribution (requirements, design decisions, implementation, debugging, integration, validation)</th><th style="width:30%">Evidence link</th></tr></thead>
+  <tbody>
+    <tr><td>Maissa Sobhy</td><td><span class="ph">[what this member did]</span></td><td><span class="ph">[commit / test / before-after]</span></td></tr>
+    <tr><td>Mohamed Essa</td><td><span class="ph">[what this member did]</span></td><td><span class="ph">[commit / test / before-after]</span></td></tr>
+    <tr><td>Yamen Yehya</td><td><span class="ph">[what this member did]</span></td><td><span class="ph">[commit / test / before-after]</span></td></tr>
+    <tr><td>Zeyad Ismail</td><td><span class="ph">[what this member did]</span></td><td><span class="ph">[commit / test / before-after]</span></td></tr>
+    <tr><td>Dina Zayed</td><td><span class="ph">[what this member did]</span></td><td><span class="ph">[commit / test / before-after]</span></td></tr>
+  </tbody>
+</table>
+<p class="small">Each member must be able to explain their entry and the related code in the live demonstration.</p>
+
+</body>
+</html>

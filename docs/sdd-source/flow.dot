@@ -1,0 +1,19 @@
+digraph F { rankdir=TB; bgcolor="transparent"; node [fontname="Helvetica", fontsize=9, shape=box, style="rounded,filled", fillcolor="#ffffff", color="#3d5a80"]; edge [fontname="Helvetica", fontsize=8, color="#555555"]; nodesep=0.25; ranksep=0.22;
+ s [label="POST /api/opportunities/:id/registrations", fillcolor="#eef3f8"];
+ t [label="BEGIN; lock volunteer row FOR UPDATE;\nlock activity row FOR UPDATE"];
+ c1 [label="Activity open, in the future,\nnot already joined?", shape=diamond, style=filled, fillcolor="#fffbea"];
+ c2 [label="Overlaps another confirmed\nactivity of this volunteer?", shape=diamond, style=filled, fillcolor="#fffbea"];
+ p [label="probs = reliability of each confirmed volunteer\np = (attended+7)/(attended+no_show+10)"];
+ c3 [label="confirmed < capacity?", shape=diamond, style=filled, fillcolor="#fffbea"];
+ c4 [label="smart_fill on?", shape=diamond, style=filled, fillcolor="#fffbea"];
+ c5 [label="confirmed < floor(1.25 × capacity)?", shape=diamond, style=filled, fillcolor="#fffbea"];
+ c6 [label="P(at least capacity show up) < 0.90 ?\n(Poisson-binomial by DP)", shape=diamond, style=filled, fillcolor="#fffbea"];
+ ok [label="INSERT status = confirmed\n+ registration_event(reason)", fillcolor="#e9f1ea", color="#3a7d44"];
+ wl [label="INSERT status = waitlisted\n+ registration_event(reason)", fillcolor="#fdf0e3", color="#c9781b"];
+ err [label="ROLLBACK → 404 / 409\n(ACTIVITY_CLOSED, ALREADY_REGISTERED,\nTIME_CONFLICT)", fillcolor="#fbeaea", color="#b23b3b"];
+ cm [label="COMMIT → 201 with status and reason", fillcolor="#eef3f8"];
+ s->t->c1; c1->err [label="no"]; c1->c2 [label="yes"]; c2->err [label="yes"]; c2->p [label="no"]; p->c3;
+ c3->ok [label="yes: spot_available"]; c3->c4 [label="no"]; c4->wl [label="no: full"]; c4->c5 [label="yes"];
+ c5->wl [label="no: overbook_limit_reached"]; c5->c6 [label="yes"]; c6->ok [label="yes: overbooked_to_cover\nexpected_no_shows"]; c6->wl [label="no: target_confidence_met"];
+ ok->cm; wl->cm;
+}

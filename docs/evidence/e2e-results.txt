@@ -1,0 +1,26 @@
+Run on 2026-12-06 (API + Vite dev server + PostgreSQL 16, seeded demo data)
+PASS  anonymous: Discover lists activities from the API
+PASS  anonymous: no recommendations section
+PASS  anonymous: protected page redirects to login
+PASS  wrong password shows a generic error
+PASS  register: empty submit shows field errors
+PASS  register: weak password rejected
+PASS  register: account created and signed in
+PASS  cold start: new volunteer still gets recommendations and a profile prompt
+PASS  volunteer: recommendations with reasons are shown
+PASS  profile saved (PATCH) and shows new availability
+PASS  detail shows Smart Fill explanation
+PASS  join form: invalid submit shows summary
+PASS  Smart Fill confirms a volunteer although the activity is "full"
+PASS  audit trail explains the decision
+PASS  volunteer cannot open the NGO area (role guard)
+PASS  NGO: dashboard lists own activities only
+PASS  NGO: forecast chart and advice visible
+PASS  NGO: changing capacity updates the forecast
+PASS  post form: invalid submit lists problems
+PASS  post form: valid submit saves to the database
+PASS  NGO: empty activity can be deleted
+PASS  NGO forecast has no horizontal scroll @375
+PASS  NGO forecast has no horizontal scroll @768
+PASS  volunteer Discover has no horizontal scroll @375
+PASS  no unexpected console or page errors
