@@ -27,6 +27,6 @@ Preparation: `cd server && npm run db:reset && npm start`, then `cd client && np
 3. As `ngo1`, try to edit another organisation's activity (Postman collection, folder 4): **403**.
 
 ## E. Proof of correctness (show the terminal)
-* `npm test` in `server/`: 47 passing, including "40 volunteers racing for 10 spots: exactly 10 confirmed, 30 waitlisted".
+* `npm test` in `server/`: 49 passing, including "40 volunteers racing for 10 spots: exactly 10 confirmed, 30 waitlisted".
 * `npm run eval:matching` and `npm run eval:fill`: tables with baselines.
 * Newman: 31 requests, 38 assertions, 0 failures.

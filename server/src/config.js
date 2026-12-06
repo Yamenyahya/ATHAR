@@ -13,7 +13,8 @@ if (jwtSecret.length < 32 || jwtSecret.startsWith('CHANGE_ME')) {
   throw new Error('JWT_SECRET must be a random string of at least 32 characters (see .env.example).');
 }
 
-const frontendOrigin = required('FRONTEND_ORIGIN');
+/* On Render the service's own public URL is provided as RENDER_EXTERNAL_URL; the app and the API share that origin. */
+const frontendOrigin = env.FRONTEND_ORIGIN || env.RENDER_EXTERNAL_URL || required('FRONTEND_ORIGIN');
 if (frontendOrigin === '*') throw new Error('FRONTEND_ORIGIN must be a single origin, not "*".');
 
 export const config = {
@@ -29,4 +30,8 @@ export const config = {
   cookieSameSite: env.COOKIE_SAMESITE || 'lax',
   bcryptCost: Number(env.BCRYPT_COST || 12),
   rateLimitEnabled: env.NODE_ENV !== 'test',
+  /* Optional: path to the built React app (client/dist). When set, the API also serves the website on the same origin. */
+  clientDist: env.CLIENT_DIST || '',
+  /* Number of reverse proxies in front of the app (1 on Render), so rate limiting sees the real client address. */
+  trustProxy: Number(env.TRUST_PROXY || 0),
 };

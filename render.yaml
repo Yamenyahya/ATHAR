@@ -1,0 +1,45 @@
+# Public demo deployment on Render (free plan): one web service that serves the React app and the API
+# on the same origin, plus a free PostgreSQL database. Deploy with Render > New > Blueprint > this repository.
+services:
+  - type: web
+    name: athar
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: cd client && npm ci --include=dev && npm run build && cd ../server && npm ci
+    startCommand: cd server && node src/db/seed-if-empty.js && node src/server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: athar-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true          # random secret created by Render, never stored in the repository
+      - key: JWT_EXPIRES_IN_SECONDS
+        value: "7200"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: COOKIE_SAMESITE
+        value: lax
+      - key: CLIENT_DIST
+        value: ../client/dist
+      - key: TRUST_PROXY
+        value: "1"
+      - key: BCRYPT_COST
+        value: "10"
+      - key: SEED_DEMO_DATA          # loads the invented demo accounts once, only into an empty database
+        value: "true"
+      # FRONTEND_ORIGIN is not needed: Render provides RENDER_EXTERNAL_URL, which the API uses as its only allowed origin.
+
+databases:
+  - name: athar-db
+    plan: free
+    region: frankfurt
+    databaseName: athar
+    user: athar
+    ipAllowList: []                  # reachable only from Render services, not from the internet
