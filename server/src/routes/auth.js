@@ -40,9 +40,11 @@ export default function authRouter(pool) {
     ? rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false, message: { error: { code: 'RATE_LIMITED', message: 'Too many attempts. Please wait a few minutes.' } } })
     : (_req, _res, next) => next();
 
-  const sendSession = (res, user, status = 200) => {
+  /* Same user shape as GET /session, including the NGO's organisation, so the app needs no reload after login. */
+  const sendSession = async (res, user, status = 200) => {
+    const org = user.role === 'ngo' ? (await pool.query('SELECT id, name, verified FROM organizations WHERE owner_id = $1', [user.id])).rows[0] : undefined;
     res.cookie(COOKIE_NAME, signToken(user), cookieOptions());
-    res.status(status).json({ user: toUser(user) });
+    res.status(status).json({ user: toUser(user, user.role === 'ngo' ? { organization: org ?? null } : undefined) });
   };
 
   router.post('/register', limiter, validate({ body: registerBody }), async (req, res) => {
@@ -59,7 +61,7 @@ export default function authRouter(pool) {
         }
         return rows[0];
       });
-      sendSession(res, user, 201);
+      await sendSession(res, user, 201);
     } catch (err) {
       if (err.code === '23505' && err.constraint === 'users_email_lower_idx') throw conflict('An account with this email already exists.', 'EMAIL_TAKEN');
       if (err.code === '23505' && err.constraint === 'organizations_name_lower_idx') throw conflict('An organisation with this name already exists.', 'ORG_NAME_TAKEN');
@@ -73,7 +75,7 @@ export default function authRouter(pool) {
     const user = rows[0];
     const ok = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
     if (!user || !ok) throw new AppError(401, 'INVALID_CREDENTIALS', 'Incorrect email or password.');
-    sendSession(res, user);
+    await sendSession(res, user);
   });
 
   /* Logout bumps token_version, so the old token stops working everywhere, not just in this browser. */

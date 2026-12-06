@@ -11,6 +11,7 @@ export default function Navbar() {
   const links = [{ to: '/', label: 'Discover', end: true }];
   if (user?.role === 'volunteer') links.push({ to: '/my-activities', label: 'My activities' }, { to: '/profile', label: 'My profile' });
   if (user?.role === 'ngo') links.push({ to: '/ngo', label: 'My organisation' }, { to: '/post', label: 'Post an activity' });
+  if (user?.role === 'admin') links.push({ to: '/admin', label: 'Admin' });
   links.push({ to: '/about', label: 'About' });
 
   return (

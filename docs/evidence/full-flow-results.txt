@@ -1,0 +1,30 @@
+e2e/full-flow.mjs against a production-mode build with fresh demo data, run on 2026-12-06
+PASS  visitor: Discover lists activities from the database
+PASS  visitor: search, city, cause, urgent, skill-based filters and sorting all change the list
+PASS  visitor: activity page opens, "Log in to join" goes to login and back to the join form
+PASS  visitor: login with a wrong password shows an error and stays on login
+PASS  visitor: About and not-found pages render
+PASS  volunteer: sign up as a new volunteer and land on the profile
+PASS  volunteer: edit profile (phone, skills, causes, add and remove free hours) and it is saved
+PASS  volunteer: recommendations with reasons appear on Discover
+PASS  volunteer: join an activity with free places and get confirmed
+PASS  volunteer: edit transport and note of the sign-up
+PASS  volunteer: "Why this status?" shows the stored decision
+PASS  volunteer: cancel the place; it disappears after reload
+PASS  volunteer: NGO and admin pages are blocked
+PASS  volunteer: log out
+PASS  NGO: sign up as a new organisation and land on the dashboard
+PASS  NGO: edit organisation details (validation, then save) and the header updates
+PASS  NGO: post an activity (empty form rejected, valid form accepted)
+PASS  NGO: edit the activity details and see them on the public page
+PASS  NGO: change capacity and toggle Smart Fill
+PASS  NGO: delete an activity nobody joined
+PASS  NGO: post a second activity and cancel it
+PASS  NGO (demo): record attendance on a past activity and mark it completed
+PASS  admin: lands on the admin page and sees all organisations
+PASS  admin: verify the new organisation, then remove verification
+PASS  admin: volunteer and NGO pages are blocked
+PASS  phone: menu opens, NGO dashboard and manage page fit, Manage button reachable
+PASS  phone: admin page fits the screen
+
+27/27 checks passed.

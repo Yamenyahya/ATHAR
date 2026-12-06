@@ -34,6 +34,12 @@ export const registrations = {
   update: (id, body) => api('PATCH', `/registrations/${id}`, body),
   events: (id) => api('GET', `/registrations/${id}/events`),
 };
+export const organizations = {
+  me: () => api('GET', '/organizations/me'),
+  update: (body) => api('PATCH', '/organizations/me', body),
+  list: () => api('GET', '/organizations'),
+  verify: (id, verified) => api('PATCH', `/organizations/${id}/verify`, { verified }),
+};
 export const recommendations = {
   list: (limit = 6) => api('GET', `/recommendations?limit=${limit}`),
 };

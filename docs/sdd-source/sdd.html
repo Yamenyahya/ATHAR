@@ -126,7 +126,8 @@ pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height:
 <div class="two">
 <div><b>In scope (Milestone 2)</b>
 <ul class="small">
-  <li>Accounts for volunteers, NGOs and an admin; JWT login and logout.</li>
+  <li>Accounts for volunteers, NGOs and an admin; JWT login and logout; each role lands on its own home page.</li>
+  <li>Admin review of organisations; NGO organisation details; editing of activities and sign-ups; attendance and completion.</li>
   <li>Full CRUD on activities by their owning NGO; public browsing and search.</li>
   <li>Joining, waitlist, cancellation with automatic promotion, attendance recording.</li>
   <li>Volunteer profile with skills, interests and weekly free hours.</li>
@@ -153,15 +154,17 @@ pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height:
   <tbody>
     <tr><td>FR-01</td><td>Visitors can list, search (text, city, cause, urgent, skill-based) and open activities without an account.</td><td><code>GET /api/opportunities[/:id]</code>, DiscoverPage</td></tr>
     <tr><td>FR-02</td><td>Users can register as volunteer or NGO (an NGO account also creates its organisation), log in and log out.</td><td><code>/api/auth/*</code>, Login/RegisterPage</td></tr>
-    <tr><td>FR-03</td><td>An NGO can create, update, cancel and delete its own activities; deletion is refused if anyone registered.</td><td><code>POST/PATCH/DELETE /api/opportunities</code>, PostActivity, NgoActivity</td></tr>
+    <tr><td>FR-03</td><td>An NGO can create, edit (title, description, cause, city, venue, date and time, length, skill, urgency), change capacity, cancel and delete its own activities. Only the fields sent change; the time is locked once volunteers are confirmed; deletion is refused if anyone registered.</td><td><code>POST/PATCH/DELETE /api/opportunities</code>, PostActivity, NgoActivity, ActivityForm</td></tr>
     <tr><td>FR-04</td><td>A volunteer can join an activity and is either confirmed or waitlisted, with the reason shown.</td><td><code>POST /api/opportunities/:id/registrations</code>, JoinFormPage</td></tr>
     <tr><td>FR-05</td><td>A volunteer can view, edit (transport, notes) and cancel their registrations; cancelling promotes the next eligible waitlisted volunteer.</td><td><code>/api/registrations/*</code>, MyActivitiesPage</td></tr>
     <tr><td>FR-06</td><td>A volunteer can edit their profile, skills, interests and weekly free hours.</td><td><code>/api/profile</code>, ProfilePage</td></tr>
     <tr><td>FR-07</td><td>A volunteer sees activities ranked for them, each with a match percentage and plain-language reasons.</td><td><code>GET /api/recommendations</code>, WhyMatch</td></tr>
-    <tr><td>FR-08</td><td>An NGO sees the roster of its activity with each volunteer's estimated reliability, and records attendance after the start time.</td><td><code>GET /api/opportunities/:id/registrations</code>, <code>PATCH /api/registrations/:id</code></td></tr>
+    <tr><td>FR-08</td><td>An NGO sees the roster of its activity with each volunteer's estimated reliability, and records attendance after the start time, then marks the activity completed (allowed only after it started; cancelled and completed activities are final).</td><td><code>GET /api/opportunities/:id/registrations</code>, <code>PATCH /api/registrations/:id</code>, <code>PATCH /api/opportunities/:id</code></td></tr>
     <tr><td>FR-09</td><td>An NGO can switch Smart Fill on per activity and sees a forecast: chance of enough people, expected shortfall, distribution chart and advice.</td><td><code>GET /api/opportunities/:id/fill-plan</code>, AttendanceChart</td></tr>
     <tr><td>FR-10</td><td>Every automatic registration decision is stored with its reason and visible to the volunteer and the owning NGO.</td><td><code>registration_events</code>, <code>GET /api/registrations/:id/events</code></td></tr>
-    <tr><td>FR-11</td><td>An admin can mark an organisation as verified; verified NGOs are shown with a badge and ranked higher.</td><td><code>PATCH /api/organizations/:id/verify</code></td></tr>
+    <tr><td>FR-11</td><td>An admin sees every organisation with its owner and activity counts and can verify or un-verify it; verified NGOs are shown with a badge and ranked higher.</td><td><code>GET /api/organizations</code>, <code>PATCH /api/organizations/:id/verify</code>, AdminPage</td></tr>
+    <tr><td>FR-12</td><td>An NGO can edit its organisation's name, contact email and city.</td><td><code>GET/PATCH /api/organizations/me</code>, NgoDashboard</td></tr>
+    <tr><td>FR-13</td><td>A volunteer can change the transport and note of an active sign-up.</td><td><code>PATCH /api/registrations/:id</code>, MyActivitiesPage</td></tr>
   </tbody>
 </table>
 <h3>2.2 Non-functional requirements</h3>
@@ -215,7 +218,7 @@ pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height:
     <tr><td>Visitor</td><td>Browse, search and open activities; register; log in.</td><td>Join, see recommendations, open any protected page (redirected to login, API answers 401).</td></tr>
     <tr><td>Volunteer</td><td>Everything a visitor can, plus profile, recommendations, join, edit and cancel own registrations, read the audit trail of own registrations.</td><td>Post activities or open NGO pages (403); read other volunteers' registrations (403).</td></tr>
     <tr><td>NGO</td><td>Manage own organisation and its activities (CRUD), view rosters, record attendance, view the Smart Fill forecast.</td><td>Edit or delete another NGO's activities or read its roster (403); join activities.</td></tr>
-    <tr><td>Admin</td><td>Verify organisations.</td><td>Act as volunteer or NGO.</td></tr>
+    <tr><td>Admin</td><td>See all organisations with owners and activity counts; verify or remove verification (Admin page).</td><td>Act as volunteer or NGO.</td></tr>
   </tbody>
 </table>
 <h3>3.3 Use-case diagram</h3>
@@ -276,6 +279,7 @@ pre { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; line-height:
     <tr><td>GET</td><td><code>/api/registrations/:id/events</code></td><td>Audit trail</td><td>Owner</td></tr>
     <tr><td>GET/PATCH</td><td><code>/api/profile</code></td><td>Profile and free hours</td><td>Volunteer</td></tr>
     <tr><td>GET/PATCH</td><td><code>/api/organizations/me</code></td><td>My organisation</td><td>NGO</td></tr>
+    <tr><td>GET</td><td><code>/api/organizations</code></td><td>All organisations for review</td><td>Admin</td></tr>
     <tr><td>PATCH</td><td><code>/api/organizations/:id/verify</code></td><td>Verify organisation</td><td>Admin</td></tr>
     <tr><td>GET</td><td><code>/api/recommendations</code></td><td>Ranked activities with reasons (Smart Fill)</td><td>Volunteer</td></tr>
     <tr><td>GET</td><td><code>/api/opportunities/:id/fill-plan</code></td><td>Attendance forecast and advice (Smart Fill)</td><td>NGO owner</td></tr>
@@ -312,6 +316,7 @@ POST /api/opportunities   { cause:"Sports", capacity:0, startsAt: past }  (NGO)
     <tr><td><code>/ngo</code></td><td>NgoDashboardPage</td><td>Own activities with fill status</td><td>NGO</td></tr>
     <tr><td><code>/ngo/activities/:id</code></td><td>NgoActivityPage</td><td>Edit form, AttendanceChart forecast, roster, attendance</td><td>NGO</td></tr>
     <tr><td><code>/post</code></td><td>PostActivityPage</td><td>Create form with Smart Fill switch</td><td>NGO</td></tr>
+    <tr><td><code>/admin</code></td><td>AdminPage</td><td>Organisation list, verify / remove verification</td><td>Admin</td></tr>
     <tr><td><code>/about</code>, <code>*</code></td><td>AboutPage, NotFoundPage</td><td>Static pages</td><td>Public</td></tr>
   </tbody>
 </table>
@@ -371,7 +376,7 @@ function decideAcceptance(N, smartFill, probs):
 <div class="fig"><img src="flow.svg" style="max-height:175mm; max-width:100%"><div class="cap">Figure 4. Smart Fill join decision flowchart.</div></div>
 
 <h2 class="pb">7. Validation</h2>
-<p>All results below were produced on <b>6 December 2026</b> on PostgreSQL 16.15 and Node 22.23.5: <code>npm test</code> 47/47 passing (49/49 after the deployment test was added the same day), newman 31 requests and 38 assertions with 0 failures, and Playwright 25/25 checks passing. Raw outputs are in <code>docs/evidence/</code>. "Automated" tests run with <code>npm test</code>; "E2E" checks run with <code>node e2e/run.mjs</code>; the test name in the last column is the exact name in the output.</p>
+<p>All results below were produced on <b>6 December 2026</b> on PostgreSQL 16.15 and Node 22.23.5: <code>npm test</code> 58/58 passing, newman 31 requests and 38 assertions with 0 failures, Playwright 25/25 original checks and 27/27 full click-through checks passing, and the site audit (every page, four roles, two widths) with no problems; all against a production-mode build with fresh demo data. The same audit and click-through then passed on the live site. Raw outputs are in <code>docs/evidence/</code>. "Automated" tests run with <code>npm test</code>; "E2E" checks run with <code>node e2e/run.mjs</code>; the test name in the last column is the exact name in the output.</p>
 <h3>7.1 Test cases</h3>
 <table class="tests" style="font-size:8.4pt; table-layout:fixed">
   <colgroup><col style="width:5%"><col style="width:9%"><col style="width:17%"><col style="width:20%"><col style="width:20%"><col style="width:22%"><col style="width:7%"></colgroup>
@@ -403,9 +408,15 @@ function decideAcceptance(N, smartFill, probs):
     <tr><td>T20</td><td>AC5, FR-09</td><td>Capacity 8, Smart Fill on, 8 confirmed reliable volunteers; a second NGO</td><td>Owner opens the forecast; other NGO requests it; in the UI change capacity</td><td>Probability of enough people between 0.3 and 0.6, extra sign-ups advised; 403 for the other NGO; forecast changes with capacity</td><td>As expected (Automated "gives the NGO a forecast with advice"; E2E "NGO: forecast chart and advice visible", "…changing capacity updates the forecast")</td><td class="pass">Pass</td></tr>
     <tr><td>T21</td><td>AC3, AC4</td><td>Random probability vectors; empty profile</td><td>Compare DP distribution with brute force; score activities for a new volunteer</td><td>Same distribution, sums to 1; finite ordered scores without errors</td><td>Match to floating-point tolerance; cold-start scores finite (Automated "attendance distribution matches brute-force…", "uses neutral values for a brand-new volunteer…")</td><td class="pass">Pass</td></tr>
     <tr><td>T22</td><td>AC4, FR-07</td><td>Volunteer with a joined and a clashing activity</td><td>GET <code>/api/recommendations</code>; anonymous call</td><td>Ranked list with reasons, without clashes or joined ones; 401 when anonymous</td><td>As expected (Automated "ranks open activities with reasons, hides clashes, and needs a volunteer login")</td><td class="pass">Pass</td></tr>
+    <tr><td colspan="7"><b>Added after the full project review (6 December 2026, evening)</b></td></tr>
+    <tr><td>T23</td><td>FR-11, NFR-02</td><td>Admin, volunteer, NGO and visitor; a new unverified NGO</td><td>GET <code>/api/organizations</code> as each; admin verifies, then removes verification in the Admin page</td><td>200 for admin only (403/403/401); badge changes both ways</td><td>As expected (Automated "lists every organisation…", "verifies and un-verifies…"; full-flow "admin: verify the new organisation…")</td><td class="pass">Pass</td></tr>
+    <tr><td>T24</td><td>FR-03</td><td>Activity with Smart Fill on, urgent, skill Medical, online</td><td>PATCH only <code>{ capacity: 9 }</code>; PATCH only a new title</td><td>Only the sent field changes; Smart Fill, urgency, skill and mode stay</td><td>As expected (Automated "changing only the capacity keeps Smart Fill, urgency, skills and mode")</td><td class="pass">Pass</td></tr>
+    <tr><td>T25</td><td>FR-08</td><td>Activity started yesterday with 3 confirmed volunteers; another not yet started</td><td>Mark attended and absent, then completed; try to complete the future one; try to edit or reopen</td><td>Attendance saved; completed; 409 NOT_STARTED for the future one; 409 ACTIVITY_CLOSED afterwards</td><td>As expected (Automated "marks an activity completed only after it has started…", "keeps a cancelled activity cancelled"; full-flow "record attendance … mark it completed")</td><td class="pass">Pass</td></tr>
+    <tr><td>T26</td><td>FR-12, FR-13</td><td>New NGO; new volunteer with a sign-up</td><td>Edit organisation (invalid email, then valid); edit sign-up transport and note; reload</td><td>Invalid email rejected; changes saved and shown after reload; other users get 403</td><td>As expected (Automated "updates name, contact email and city…", "changes transport and note…"; full-flow checks)</td><td class="pass">Pass</td></tr>
+    <tr><td>T27</td><td>NFR-07</td><td>375 px phone</td><td>Open NGO dashboard, manage page and Admin page</td><td>No sideways scrolling; Manage button fully on screen</td><td>As expected (full-flow "phone: …"; audit: no problems)</td><td class="pass">Pass</td></tr>
   </tbody>
 </table>
-<p class="small">The table covers the 22 cases the brief asks for by area. The full suite has 49 automated tests (including two for the deployment mode), 25 browser checks and 38 API-collection assertions; every one passed on 6 December 2026, and the 25 browser checks also passed against a production-mode build.</p>
+<p class="small">The table covers 27 cases across the areas the brief asks for. The full suite has 58 automated tests, 25 original browser checks, 27 full click-through checks, a site audit and 38 API-collection assertions; every one passed on 6 December 2026 against a production-mode build. Raw outputs: <code>docs/evidence/</code>.</p>
 
 <h3>7.2 Advanced-feature results against baselines</h3>
 <table class="small">
@@ -443,6 +454,12 @@ function decideAcceptance(N, smartFill, probs):
     <tr><td>D4</td><td>Postman stack-trace check matched the legitimate text "Use at least 8 characters".</td><td>newman run</td><td>Check replaced with file-path and node_modules patterns</td></tr>
     <tr><td>D5</td><td>Sticky header hid the focused error summary on phones; logo touched the screen edge; keyboard focus not moved on error.</td><td>Playwright screenshots at 375/768/1440 px</td><td>Scroll padding, navbar padding, focus management</td></tr>
     <tr><td>D6</td><td>The frontend README still described Milestone 1 mock data.</td><td>Checking deliverables against requirements</td><td>README rewritten for the connected app</td></tr>
+    <tr><td>D7</td><td><b>Any activity edit, even only the capacity, silently reset Smart Fill, urgency, skills and mode</b> (the update schema reused the create schema's defaults).</td><td>Full click-through: Smart Fill switch was off after editing</td><td>Update schema without defaults; regression tests T24</td></tr>
+    <tr><td>D8</td><td>After an NGO logged in or signed up, the dashboard showed "My organisation" and "Verification pending" until a reload (login reply had no organisation).</td><td>Full click-through</td><td>Login and sign-up replies include the organisation</td></tr>
+    <tr><td>D9</td><td>Admin accounts had no page at all; NGOs could not edit organisation details or activity details (only capacity); volunteers could not edit a sign-up; no way to mark an activity completed.</td><td>Comparing every API endpoint with the screens that use it; site audit (<code>/admin</code> not found)</td><td>Admin page, organisation details, shared ActivityForm for posting and editing, sign-up editing, "Mark as completed"</td></tr>
+    <tr><td>D10</td><td>On phones the NGO dashboard table pushed the Status and Manage columns off-screen.</td><td>Site audit at 375 px</td><td>Tables become stacked cards on phones</td></tr>
+    <tr><td>D11</td><td>An activity could be marked completed before it started, and a cancelled one could be reopened.</td><td>Code review of the status rules</td><td>Completed only after the start; cancelled and completed are final</td></tr>
+    <tr><td>D12</td><td>After login a user could be sent to a page of another role; profile checkbox ids contained spaces; seeded sign-ups had empty histories.</td><td>Full click-through and code review</td><td>Role-aware landing page; valid ids; seeded audit events</td></tr>
   </tbody>
 </table>
 
@@ -494,7 +511,7 @@ cd ../client &amp;&amp; npm install &amp;&amp; npm run dev            # app on h
 <table class="small">
   <thead><tr><th style="width:22%">Item</th><th>Details</th></tr></thead>
   <tbody>
-    <tr><td>Tool</td><td>Claude (Anthropic), in the claude.ai interface with code execution. Milestone 2 code: 28–29 November 2026 (model as recorded in the Phase 4 report). This SDD, the latency script and the re-run of all evidence: 6 December 2026, Claude Opus 5.5.</td></tr>
+    <tr><td>Tool</td><td>Claude (Anthropic), in the claude.ai interface with code execution. Milestone 2 code: 28–29 November 2026 (model as recorded in the Phase 4 report). This SDD, the latency script and the re-run of all evidence: 6 December 2026, Claude Opus 5.5. Full project review, defects D7–D12, the new screens, the full click-through and site audit, and the Railway deployment: 6 December 2026 (evening), Claude Opus 5.5.</td></tr>
     <tr><td>What AI produced</td><td>Most of the backend, frontend integration, tests, evaluation scripts, API documentation, Postman collection and this document's first draft.</td></tr>
     <tr><td>Prompts</td><td>The course requirements and team material were given as input; main prompts are quoted in the Phase 4 report §3.1. Full prompts and outputs: exported transcript <span class="ph">[add link or file name]</span>.</td></tr>
     <tr><td>Observed failures</td><td>Defects D1–D4 in §7.4 came from AI output and were caught only by running code and inspecting results. Details and limits: Phase 4 report §3.2–3.3.</td></tr>

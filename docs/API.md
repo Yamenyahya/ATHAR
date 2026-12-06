@@ -50,11 +50,12 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 | Profile | PATCH | `/api/profile` | Update profile fields and replace free-hour slots (weekday 0 = Sunday, Cairo time). | Volunteer | `{ fullName?, phone?, city?, skills?, interests?, availability?: [{ weekday, startHour, endHour }] }` |
 | Organisation | GET | `/api/organizations/me` | The NGO user's organisation. | NGO | none |
 | Organisation | PATCH | `/api/organizations/me` | Edit organisation name, contact email or city. | NGO | `{ name?, contactEmail?, city? }` |
+| Organisation | GET | `/api/organizations` | Every organisation with its owner and activity counts, unverified first (admin review page). | Admin | none |
 | Organisation | PATCH | `/api/organizations/:id/verify` | Mark an organisation verified or not (manual document check). | Admin | `{ verified: boolean }` |
 | Activities (CRUD) | GET | `/api/opportunities` | **READ (list).** Open future activities. Query: `q, city, cause, urgent, skillBased, includePast, limit (1-100), offset`. | Public | none |
 | Activities (CRUD) | GET | `/api/opportunities/:id` | **READ (one).** | Public | none |
 | Activities (CRUD) | POST | `/api/opportunities` | **CREATE.** Post an activity for the NGO's organisation. | NGO | `{ title, description, cause, city, mode?, venue, startsAt (future ISO), durationHours 1-12, capacity 1-500, requiredSkills?, urgent?, smartFill? }` |
-| Activities (CRUD) | PATCH | `/api/opportunities/:id` | **UPDATE.** Edit own activity. Rules: capacity cannot drop below confirmed volunteers; time is locked once volunteers are confirmed; `status: "cancelled"` cancels every registration; raising capacity promotes the waitlist. | NGO (owner) | any subset of the create fields plus `status` |
+| Activities (CRUD) | PATCH | `/api/opportunities/:id` | **UPDATE.** Edit own activity. Rules: capacity cannot drop below confirmed volunteers; time is locked once volunteers are confirmed; only the fields sent are changed (others keep their values); `status: "cancelled"` cancels every registration; `status: "completed"` is allowed only after the start time; cancelled and completed activities are final (409 `ACTIVITY_CLOSED`); raising capacity promotes the waitlist. | NGO (owner) | any subset of the create fields plus `status` |
 | Activities (CRUD) | DELETE | `/api/opportunities/:id` | **DELETE.** Only when nobody has registered (otherwise 409 `HAS_REGISTRATIONS`: cancel instead). | NGO (owner) | none |
 | Activities | GET | `/api/opportunities/mine` | All activities of the NGO's organisation, any status. | NGO | none |
 | Registrations | POST | `/api/opportunities/:id/registrations` | Join. Runs in one transaction with row locks: no overbooking, no double-booking. Result is `confirmed` or `waitlisted`, with the reason (Smart Fill policy). | Volunteer | `{ transport?: "own"|"ride-share"|"public", notes? (max 200) }` |
@@ -317,6 +318,48 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
     "verified": true,
     "verifiedAt": "2026-11-29T16:57:58.097Z"
   }
+}
+```
+
+### GET /api/organizations
+Admin only (volunteers and NGOs get 403, visitors 401). Shortened to two organisations.
+
+```http
+GET /api/organizations
+Cookie: athar_token=<admin token>
+```
+```json
+{
+  "data": [
+    {
+      "id": "aad55141-d0e0-4643-beb7-030951ab39da",
+      "name": "Warm Hands Mansoura",
+      "contactEmail": "ngo3@athar.test",
+      "city": "Mansoura",
+      "verified": false,
+      "verifiedAt": null,
+      "owner": {
+        "name": "Warm Hands Coordinator",
+        "email": "ngo3@athar.test"
+      },
+      "activityCount": 2,
+      "upcomingCount": 2
+    },
+    {
+      "id": "03c67d96-5d5b-4c6e-8d24-d493fcd70b4e",
+      "name": "Bright Steps Learning",
+      "contactEmail": "ngo2@athar.test",
+      "city": "Giza",
+      "verified": true,
+      "verifiedAt": "2026-12-06T19:48:06.960Z",
+      "owner": {
+        "name": "Bright Steps Coordinator",
+        "email": "ngo2@athar.test"
+      },
+      "activityCount": 3,
+      "upcomingCount": 2
+    }
+  ]
 }
 ```
 

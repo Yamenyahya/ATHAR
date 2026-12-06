@@ -39,8 +39,13 @@ export async function seed(db) {
     );
     return rows[0].id;
   };
-  const reg = (oppId, userId, status) =>
-    db.query(`INSERT INTO registrations (opportunity_id, user_id, status, code, transport) VALUES ($1,$2,$3,$4,'own')`, [oppId, userId, status, code()]);
+  /* Every seeded registration also gets its audit event, so "Why this status?" is never empty. */
+  const reg = async (oppId, userId, status) => {
+    const { rows } = await db.query(`INSERT INTO registrations (opportunity_id, user_id, status, code, transport) VALUES ($1,$2,$3,$4,'own') RETURNING id`, [oppId, userId, status, code()]);
+    const first = status === 'waitlisted' ? 'waitlisted' : 'confirmed';
+    await db.query('INSERT INTO registration_events (registration_id, event, detail) VALUES ($1, $2, $3)', [rows[0].id, first, JSON.stringify({ decision: { reason: first === 'confirmed' ? 'spot_available' : 'full' } })]);
+    if (status === 'attended' || status === 'no_show') await db.query('INSERT INTO registration_events (registration_id, event, detail) VALUES ($1, $2, $3)', [rows[0].id, status, JSON.stringify({ by: 'organisation' })]);
+  };
 
   await user('admin@athar.test', 'ATHAR Admin', 'admin');
 
@@ -111,6 +116,13 @@ export async function seed(db) {
 
   /* Pre-fill the Smart Fill demo: 10 of 10 places confirmed with a mix of reliable and flaky volunteers. */
   for (const v of [0, 1, 2, 3, 4, 5, 8, 9, 10, 11]) await reg(ids[0], vols[v], 'confirmed');
+  /* Yesterday's activity, still open: the NGO can record who came, then mark it completed. */
+  const yesterday = await opp(org1, {
+    title: 'Sort winter-clothes donations at the warehouse', cause: 'Community', city: 'Cairo', venue: 'Donation warehouse, Ain Shams',
+    description: 'Sort donated coats and blankets by size and pack them for three partner villages. Happened yesterday: record attendance.',
+    startsAt: at(-1, 10), hours: 3, capacity: 6,
+  });
+  for (const v of [6, 7, 13]) await reg(yesterday, vols[v], 'confirmed');
   /* Almost-full medical camp and tutoring activities, so "urgent" and waitlists are visible. */
   for (const v of [2, 10]) await reg(ids[2], vols[v], 'confirmed');
   await reg(ids[1], vols[0], 'confirmed');

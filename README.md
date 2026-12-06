@@ -16,6 +16,12 @@ Hosted on Railway's free trial: if the first page is slow, the service is starti
 | Auth | JWT in an httpOnly cookie, bcrypt password hashes, role and ownership checks |
 | Advanced feature | **Smart Fill**: conflict-free booking, attendance-aware sign-ups, explainable recommendations |
 
+**What each user can do**
+* **Visitor:** browse and search activities (text, city, cause, urgent, skill-based, sort), open an activity, sign up.
+* **Volunteer:** profile with skills, causes and weekly free hours; ranked recommendations with reasons; join (confirmed or waitlisted, with the reason); edit transport and note; see why a status was given; cancel.
+* **NGO:** dashboard of own activities; post, edit details, change capacity, switch Smart Fill, cancel or delete; attendance forecast; roster with reliability; record attendance after the start and mark the activity completed; edit organisation details.
+* **Admin:** list every organisation with its owner and activity counts; verify or remove verification.
+
 ## 1. Quick start
 
 Requirements: Node.js 20+, and PostgreSQL 14+ (or Docker for the included `docker-compose.yml`).
@@ -48,14 +54,14 @@ Password for all: `Demo-Pass-123` (the seed is for development and the demo only
 | --- | --- | --- |
 | Volunteer | `vol13@athar.test`, `vol14@athar.test` | brand-new volunteers (no attendance history) |
 | Volunteer | `vol01@athar.test` ... `vol12@athar.test` | reliable, average and flaky attendance histories |
-| NGO | `ngo1@athar.test` (verified), `ngo2@athar.test`, `ngo3@athar.test` | each owns one organisation |
-| Admin | `admin@athar.test` | can verify organisations |
+| NGO | `ngo1@athar.test` (verified), `ngo2@athar.test`, `ngo3@athar.test` | each owns one organisation; `ngo1` has yesterday's activity waiting for attendance |
+| Admin | `admin@athar.test` | opens the Admin page and verifies organisations |
 
 ## 2. Tests and evidence
 
 ```bash
 cd server
-npm test              # 49 automated tests (API, authorization, validation, persistence, concurrency, engines)
+npm test              # 58 automated tests (API, authorization, validation, persistence, concurrency, engines, admin, editing, deployment)
 npm run eval:matching # ranking evaluation vs baselines (writes a Markdown table to stdout)
 npm run eval:fill     # Monte Carlo comparison of sign-up policies
 npm run measure:latency # response times under stated conditions (API must be running)
@@ -64,6 +70,9 @@ npm run measure:latency # response times under stated conditions (API must be ru
 * Tests use a **separate database** (`athar_test`, set by `TEST_DATABASE_URL` or the default in `tests/helpers.js`) and refuse to run if the database name does not contain "test", because they reset the schema. Create it once: `createdb athar_test`.
 * **API collection:** `docs/ATHAR.postman_collection.json` (import into Postman, or `npx newman run docs/ATHAR.postman_collection.json`). Run `npm run db:reset` and `npm start` first. Last run: 31 requests, 38 assertions, 0 failures (`docs/evidence/newman-results.txt`).
 * **Browser end-to-end:** `e2e/run.mjs` (Playwright, 25 checks across register, login, join, Smart Fill, NGO management). Last run: `docs/evidence/e2e-results.txt`.
+* **Full click-through:** `e2e/full-flow.mjs` (27 checks: every feature as visitor, new volunteer, new NGO, demo NGO, admin, and on a phone). Last run: `docs/evidence/full-flow-results.txt`.
+* **Site audit:** `e2e/audit.mjs` visits every page as all four roles at desktop and phone width and reports console errors, failed requests, dead links and sideways scrolling. It only reads, so it is safe on the live site. Last run: `docs/evidence/audit-results.txt`.
+* All three take `CLIENT_URL` (for example `CLIENT_URL=http://localhost:5173 node e2e/full-flow.mjs`).
 * **Software Design Document (final, Milestone 2):** `docs/ATHAR_SDD_v2.pdf` (requirements, architecture, ER diagram, API, algorithms, 22 documented test cases, measured performance). Source: `docs/sdd-source/`.
 * **Recorded live demo:** `docs/demo/ATHAR_Milestone2_Live_Demo.mp4` (successful workflow, rejected invalid requests, unauthorized attempts, Smart Fill edge cases, persistence across a restart, tests).
 * **API specification:** `docs/API.md` (methods, routes, auth, bodies, real example responses, error format). **Database:** `docs/DATABASE.md`. **Live demo script:** `docs/DEMO.md`.

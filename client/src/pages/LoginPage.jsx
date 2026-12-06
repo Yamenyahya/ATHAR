@@ -7,6 +7,18 @@ import { useAuth } from '../context/AuthContext.jsx';
 import usePageTitle from '../hooks/usePageTitle.js';
 import { firstError, isEmail, required } from '../utils/validators.js';
 
+const HOME = { volunteer: '/', ngo: '/ngo', admin: '/admin' };
+const ROLE_PAGES = [['/my-activities', 'volunteer'], ['/profile', 'volunteer'], ['/opportunities/', 'volunteer'], ['/ngo', 'ngo'], ['/post', 'ngo'], ['/admin', 'admin']];
+
+/* After login, go back to the page that asked for it only if this role may open it; otherwise to the role's home. */
+function landingFor(role, next) {
+  if (next) {
+    const rule = ROLE_PAGES.find(([prefix]) => next.startsWith(prefix));
+    if (!rule || rule[1] === role) return next;
+  }
+  return HOME[role] || '/';
+}
+
 export default function LoginPage() {
   usePageTitle('Log in');
   const { login } = useAuth();
@@ -33,7 +45,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const user = await login(values);
-      navigate(location.state?.next || (user.role === 'ngo' ? '/ngo' : '/'), { replace: true });
+      navigate(landingFor(user.role, location.state?.next), { replace: true });
     } catch (err) {
       setFormError(Object.values(fieldErrors(err))[0] || err.message);
     } finally {

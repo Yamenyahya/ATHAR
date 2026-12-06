@@ -3,6 +3,7 @@ import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import RequireRole from './components/RequireRole.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import AdminPage from './pages/AdminPage.jsx';
 import DiscoverPage from './pages/DiscoverPage.jsx';
 import JoinFormPage from './pages/JoinFormPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/ngo" element={<RequireRole roles={['ngo']}><NgoDashboardPage /></RequireRole>} />
           <Route path="/ngo/activities/:id" element={<RequireRole roles={['ngo']}><NgoActivityPage /></RequireRole>} />
           <Route path="/post" element={<RequireRole roles={['ngo']}><PostActivityPage /></RequireRole>} />
+          <Route path="/admin" element={<RequireRole roles={['admin']}><AdminPage /></RequireRole>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

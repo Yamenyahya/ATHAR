@@ -36,6 +36,23 @@ export default function organizationsRouter(pool) {
       }
     });
 
+  /* Admin overview: every organisation with its owner and activity counts, unverified first. */
+  router.get('/', requireRole('admin'), async (_req, res) => {
+    const { rows } = await pool.query(
+      `SELECT org.*, u.full_name AS owner_name, u.email AS owner_email,
+              count(o.id)::int AS activity_count,
+              count(o.id) FILTER (WHERE o.status = 'open' AND o.starts_at > now())::int AS upcoming_count
+         FROM organizations org
+         JOIN users u ON u.id = org.owner_id
+         LEFT JOIN opportunities o ON o.organization_id = org.id
+        GROUP BY org.id, u.full_name, u.email
+        ORDER BY org.verified ASC, lower(org.name) ASC`,
+    );
+    res.json({
+      data: rows.map((r) => ({ ...toOrg(r), owner: { name: r.owner_name, email: r.owner_email }, activityCount: r.activity_count, upcomingCount: r.upcoming_count })),
+    });
+  });
+
   /* Verification is a manual admin decision (document check), never self-service. */
   router.patch('/:id/verify', requireRole('admin'),
     validate({ params: z.object({ id: z.uuid() }), body: z.object({ verified: z.boolean() }) }),

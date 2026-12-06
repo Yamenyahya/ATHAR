@@ -34,7 +34,10 @@ export function updateOpportunity(pool, { id, userId, changes }) {
     );
     const confirmed = counts.rows[0].confirmed;
 
-    if (current.status !== 'open' && changes.status === undefined) throw conflict('Only open activities can be edited.', 'ACTIVITY_CLOSED');
+    if (current.status !== 'open') throw conflict('This activity is closed (cancelled or completed) and can no longer be changed.', 'ACTIVITY_CLOSED');
+    if (changes.status === 'completed' && new Date(current.starts_at) > new Date()) {
+      throw conflict('An activity can only be marked as completed after it has started.', 'NOT_STARTED');
+    }
     if (changes.capacity !== undefined && changes.capacity < confirmed) {
       throw conflict(`Capacity cannot be lower than the ${confirmed} volunteers already confirmed.`, 'CAPACITY_BELOW_CONFIRMED');
     }

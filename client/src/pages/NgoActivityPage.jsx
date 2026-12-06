@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { opportunities, registrations } from '../api/endpoints.js';
+import ActivityForm, { activityToValues, valuesToBody } from '../components/ActivityForm.jsx';
 import AttendanceChart from '../components/AttendanceChart.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { EmptyState, ErrorState, LoadingState } from '../components/StatusMessage.jsx';
@@ -23,6 +24,7 @@ export default function NgoActivityPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   if (data.status === 'loading') return <LoadingState label="Loading activity" />;
   if (data.status === 'error') {
@@ -38,6 +40,21 @@ export default function NgoActivityPage() {
     try { await fn(); setMessage(success); data.reload(); } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
 
+  /* Sends only the fields that changed, so an unchanged time never trips the TIME_LOCKED rule. */
+  async function saveDetails(values) {
+    const before = valuesToBody(activityToValues(opp));
+    const after = valuesToBody(values);
+    const changes = {};
+    for (const k of ['title', 'description', 'cause', 'city', 'venue', 'startsAt', 'durationHours', 'urgent']) {
+      if (JSON.stringify(after[k]) !== JSON.stringify(before[k])) changes[k] = after[k];
+    }
+    if (JSON.stringify(after.requiredSkills) !== JSON.stringify(opp.requiredSkills || [])) changes.requiredSkills = after.requiredSkills;
+    if (Object.keys(changes).length === 0) { setEditing(false); setError(''); setMessage('Nothing changed.'); return; }
+    await opportunities.update(opp.id, changes);
+    setEditing(false); setError(''); setMessage('Activity details saved. Volunteers see the new details straight away.');
+    data.reload();
+  }
+
   const saveCapacity = (e) => {
     e.preventDefault();
     const n = Number(capacity);
@@ -51,6 +68,28 @@ export default function NgoActivityPage() {
       <PageHeader title={opp.title} intro={`${formatDate(opp.startsAt)}, ${formatTime(opp.startsAt)} at ${opp.venue}. Status: ${opp.status}.`} />
       {message && <div className="alert alert-success" role="status">{message}</div>}
       {error && <div className="alert alert-danger" role="alert">{error}</div>}
+
+      {opp.status === 'open' && (
+        <section aria-labelledby="details-heading" className="mb-5">
+          <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+            <h2 id="details-heading" className="h4 mb-0">Activity details</h2>
+            {!editing && <button type="button" className="btn btn-outline-primary btn-sm" onClick={() => { setMessage(''); setError(''); setEditing(true); }}>Edit details</button>}
+          </div>
+          {editing ? (
+            <div className="form-panel">
+              <ActivityForm mode="edit" initial={activityToValues(opp)} timeLocked={plan.confirmed > 0} submitLabel="Save changes" busyLabel="Saving..." onSubmit={saveDetails} onCancel={() => setEditing(false)} />
+            </div>
+          ) : (
+            <dl className="detail-list small mb-0">
+              <div><dt>Cause</dt><dd>{opp.cause}</dd></div>
+              <div><dt>City</dt><dd>{opp.city}</dd></div>
+              <div><dt>Length</dt><dd>{opp.durationHours} hours</dd></div>
+              <div><dt>Skill needed</dt><dd>{opp.requiredSkills?.length ? opp.requiredSkills.join(', ') : 'None'}</dd></div>
+              <div><dt>Urgent</dt><dd>{opp.urgent ? 'Yes' : 'No'}</dd></div>
+            </dl>
+          )}
+        </section>
+      )}
 
       <section aria-labelledby="plan-heading" className="plan-panel mb-5">
         <div className="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-3">
@@ -84,19 +123,19 @@ export default function NgoActivityPage() {
         <h2 id="roster-heading" className="h4">Volunteers ({roster.length})</h2>
         {roster.length === 0 ? <p className="text-muted">Nobody has signed up yet.</p> : (
           <div className="table-responsive">
-            <table className="table align-middle org-table">
+            <table className="table align-middle org-table table-stack">
               <caption className="visually-hidden">Volunteers who signed up</caption>
               <thead><tr><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Reliability</th><th scope="col">Phone</th><th scope="col">Notes</th>{started && <th scope="col">Attendance</th>}</tr></thead>
               <tbody>
                 {roster.map((r) => (
                   <tr key={r.id}>
                     <th scope="row" className="fw-semibold">{r.volunteer.fullName}</th>
-                    <td>{r.status.replace('_', ' ')}</td>
-                    <td>{pct(r.reliability.probability)}{r.reliability.sparse && <span className="tag tag-skill ms-2">New</span>}</td>
-                    <td>{r.volunteer.phone || 'n/a'}</td>
-                    <td className="small">{r.notes || ''}</td>
+                    <td data-label="Status">{r.status.replace('_', ' ')}</td>
+                    <td data-label="Reliability">{pct(r.reliability.probability)}{r.reliability.sparse && <span className="tag tag-skill ms-2">New</span>}</td>
+                    <td data-label="Phone">{r.volunteer.phone || 'n/a'}</td>
+                    <td data-label="Notes" className="small">{r.notes || '-'}</td>
                     {started && (
-                      <td>
+                      <td data-label="Attendance">
                         {['confirmed', 'attended', 'no_show'].includes(r.status) && (
                           <span className="d-flex gap-2">
                             <button type="button" className="btn btn-outline-primary btn-sm" disabled={busy || r.status === 'attended'} onClick={() => run(() => registrations.update(r.id, { status: 'attended' }), `${r.volunteer.fullName} marked as attended.`)}>Attended</button>
@@ -113,6 +152,14 @@ export default function NgoActivityPage() {
         )}
         <p className="small text-muted">Reliability is the estimated chance a volunteer turns up, learned from the attendance you record here. New volunteers start at 70%.</p>
       </section>
+
+      {opp.status === 'open' && started && (
+        <section aria-labelledby="complete-heading" className="mb-4">
+          <h2 id="complete-heading" className="h5">After the activity</h2>
+          <p className="small text-muted mb-2">Record attendance above, then close the activity so it no longer appears on Discover.</p>
+          <button type="button" className="btn btn-primary btn-sm" disabled={busy} onClick={() => run(() => opportunities.update(opp.id, { status: 'completed' }), 'Activity marked as completed.')}>Mark as completed</button>
+        </section>
+      )}
 
       {opp.status === 'open' && (
         <section aria-labelledby="danger-heading" className="danger-zone">

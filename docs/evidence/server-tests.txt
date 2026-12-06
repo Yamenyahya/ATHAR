@@ -1,387 +1,476 @@
-npm test output, PostgreSQL 16, Node v22.23.5, run on 2026-12-06 (after adding the deployment test)
+npm test output, PostgreSQL 16, Node v22.23.5, run on 2026-12-06
 
 
 > athar-server@2.0.0 test
 > node --test --test-concurrency=1 "tests/*.test.js"
 
 TAP version 13
+# Subtest: admin: organisation review
+    # Subtest: lists every organisation with its owner and counts, unverified first, for admins only
+    ok 1 - lists every organisation with its owner and counts, unverified first, for admins only
+      ---
+      duration_ms: 47.290739
+      type: 'test'
+      ...
+    # Subtest: verifies and un-verifies an organisation; NGOs cannot verify themselves
+    ok 2 - verifies and un-verifies an organisation; NGOs cannot verify themselves
+      ---
+      duration_ms: 21.888321
+      type: 'test'
+      ...
+    1..2
+ok 1 - admin: organisation review
+  ---
+  duration_ms: 231.365817
+  type: 'suite'
+  ...
+# Subtest: NGO: organisation details
+    # Subtest: updates name, contact email and city, and refuses a name another organisation uses
+    ok 1 - updates name, contact email and city, and refuses a name another organisation uses
+      ---
+      duration_ms: 41.742871
+      type: 'test'
+      ...
+    1..1
+ok 2 - NGO: organisation details
+  ---
+  duration_ms: 42.002213
+  type: 'suite'
+  ...
+# Subtest: NGO: editing activities and closing them
+    # Subtest: edits the details of an open activity
+    ok 1 - edits the details of an open activity
+      ---
+      duration_ms: 19.292449
+      type: 'test'
+      ...
+    # Subtest: marks an activity completed only after it has started, and then refuses further changes
+    ok 2 - marks an activity completed only after it has started, and then refuses further changes
+      ---
+      duration_ms: 28.550389
+      type: 'test'
+      ...
+    # Subtest: keeps a cancelled activity cancelled
+    ok 3 - keeps a cancelled activity cancelled
+      ---
+      duration_ms: 24.084744
+      type: 'test'
+      ...
+    1..3
+ok 3 - NGO: editing activities and closing them
+  ---
+  duration_ms: 72.706877
+  type: 'suite'
+  ...
+# Subtest: volunteer: editing a sign-up
+    # Subtest: changes transport and note on an active sign-up; nobody else can
+    ok 1 - changes transport and note on an active sign-up; nobody else can
+      ---
+      duration_ms: 50.992453
+      type: 'test'
+      ...
+    1..1
+ok 4 - volunteer: editing a sign-up
+  ---
+  duration_ms: 51.211971
+  type: 'suite'
+  ...
+# Subtest: partial updates keep the fields they do not mention
+    # Subtest: changing only the capacity keeps Smart Fill, urgency, skills and mode
+    ok 1 - changing only the capacity keeps Smart Fill, urgency, skills and mode
+      ---
+      duration_ms: 15.751735
+      type: 'test'
+      ...
+    # Subtest: editing only the title keeps everything else
+    ok 2 - editing only the title keeps everything else
+      ---
+      duration_ms: 13.359892
+      type: 'test'
+      ...
+    1..2
+ok 5 - partial updates keep the fields they do not mention
+  ---
+  duration_ms: 29.362007
+  type: 'suite'
+  ...
 # Subtest: authentication
     # Subtest: rejects weak passwords and bad emails with field details (400)
     ok 1 - rejects weak passwords and bad emails with field details (400)
       ---
-      duration_ms: 7.11551
+      duration_ms: 5.615225
       type: 'test'
       ...
     # Subtest: rejects a duplicate email (409)
     ok 2 - rejects a duplicate email (409)
       ---
-      duration_ms: 12.38484
+      duration_ms: 10.469594
       type: 'test'
       ...
     # Subtest: never returns or stores plain passwords
     ok 3 - never returns or stores plain passwords
       ---
-      duration_ms: 0.965945
+      duration_ms: 2.059049
       type: 'test'
       ...
     # Subtest: gives the same error for a wrong password and an unknown email (401)
     ok 4 - gives the same error for a wrong password and an unknown email (401)
       ---
-      duration_ms: 11.029537
+      duration_ms: 9.917095
       type: 'test'
       ...
     # Subtest: logs in with an httpOnly cookie and reads /me
     ok 5 - logs in with an httpOnly cookie and reads /me
       ---
-      duration_ms: 14.202435
+      duration_ms: 13.189223
       type: 'test'
       ...
     # Subtest: logout revokes the token everywhere (401 afterwards)
     ok 6 - logout revokes the token everywhere (401 afterwards)
       ---
-      duration_ms: 19.845136
+      duration_ms: 13.57318
       type: 'test'
       ...
     # Subtest: rejects tampered and missing tokens (401)
     ok 7 - rejects tampered and missing tokens (401)
       ---
-      duration_ms: 5.6633
+      duration_ms: 3.794208
       type: 'test'
       ...
     1..7
-ok 1 - authentication
+ok 6 - authentication
   ---
-  duration_ms: 272.896196
+  duration_ms: 205.033694
   type: 'suite'
   ...
 # Subtest: authorization (rejected requests)
     # Subtest: anonymous users cannot post an activity (401)
     ok 1 - anonymous users cannot post an activity (401)
       ---
-      duration_ms: 8.816502
+      duration_ms: 6.903173
       type: 'test'
       ...
     # Subtest: volunteers cannot post an activity (403)
     ok 2 - volunteers cannot post an activity (403)
       ---
-      duration_ms: 5.799084
+      duration_ms: 3.311197
       type: 'test'
       ...
     # Subtest: an NGO cannot edit or delete another NGO's activity (403)
     ok 3 - an NGO cannot edit or delete another NGO's activity (403)
       ---
-      duration_ms: 27.217968
+      duration_ms: 25.111002
       type: 'test'
       ...
     # Subtest: rejects requests from an unexpected browser origin (403)
     ok 4 - rejects requests from an unexpected browser origin (403)
       ---
-      duration_ms: 3.133932
+      duration_ms: 2.933344
       type: 'test'
       ...
     1..4
-ok 2 - authorization (rejected requests)
+ok 7 - authorization (rejected requests)
   ---
-  duration_ms: 45.501496
+  duration_ms: 38.714814
   type: 'suite'
   ...
 # Subtest: opportunities CRUD, validation and persistence
     # Subtest: creates an activity (201) and validates input on the server (400)
     ok 1 - creates an activity (201) and validates input on the server (400)
       ---
-      duration_ms: 10.766738
+      duration_ms: 9.302289
       type: 'test'
       ...
     # Subtest: reads one and lists with filters (public)
     ok 2 - reads one and lists with filters (public)
       ---
-      duration_ms: 14.251308
+      duration_ms: 10.717945
       type: 'test'
       ...
     # Subtest: treats search text as data, not SQL (injection attempt)
     ok 3 - treats search text as data, not SQL (injection attempt)
       ---
-      duration_ms: 5.594596
+      duration_ms: 4.481969
       type: 'test'
       ...
     # Subtest: escapes LIKE wildcards in search text (a literal % matches nothing here)
     ok 4 - escapes LIKE wildcards in search text (a literal % matches nothing here)
       ---
-      duration_ms: 3.660294
+      duration_ms: 3.271311
       type: 'test'
       ...
     # Subtest: rejects a malformed id (400) and an unknown id (404)
     ok 5 - rejects a malformed id (400) and an unknown id (404)
       ---
-      duration_ms: 4.641144
+      duration_ms: 4.030865
       type: 'test'
       ...
     # Subtest: updates (200) and the change is visible on the next read
     ok 6 - updates (200) and the change is visible on the next read
       ---
-      duration_ms: 11.503914
+      duration_ms: 11.426943
       type: 'test'
       ...
     # Subtest: data persists across a server restart (new process, new pool, same database)
     ok 7 - data persists across a server restart (new process, new pool, same database)
       ---
-      duration_ms: 19.989429
+      duration_ms: 17.725264
       type: 'test'
       ...
     # Subtest: refuses to delete an activity that has registrations (409), then deletes an empty one (204)
     ok 8 - refuses to delete an activity that has registrations (409), then deletes an empty one (204)
       ---
-      duration_ms: 39.490364
+      duration_ms: 36.160388
       type: 'test'
       ...
     1..8
-ok 3 - opportunities CRUD, validation and persistence
+ok 8 - opportunities CRUD, validation and persistence
   ---
-  duration_ms: 110.377248
+  duration_ms: 97.619618
   type: 'suite'
   ...
 # Subtest: error handling
     # Subtest: returns JSON 404 for unknown routes and 400 for broken JSON, without stack traces
     ok 1 - returns JSON 404 for unknown routes and 400 for broken JSON, without stack traces
       ---
-      duration_ms: 6.522336
+      duration_ms: 3.997842
       type: 'test'
       ...
     # Subtest: sends security headers and no X-Powered-By
     ok 2 - sends security headers and no X-Powered-By
       ---
-      duration_ms: 2.519509
+      duration_ms: 5.364646
       type: 'test'
       ...
     1..2
-ok 4 - error handling
+ok 9 - error handling
   ---
-  duration_ms: 9.272758
+  duration_ms: 9.626696
   type: 'suite'
   ...
 # Subtest: concurrency
     # Subtest: 40 volunteers racing for 10 spots: exactly 10 confirmed, 30 waitlisted, no errors
     ok 1 - 40 volunteers racing for 10 spots: exactly 10 confirmed, 30 waitlisted, no errors
       ---
-      duration_ms: 583.837328
+      duration_ms: 527.459694
       type: 'test'
       ...
     # Subtest: the same volunteer racing for two overlapping activities gets exactly one
     ok 2 - the same volunteer racing for two overlapping activities gets exactly one
       ---
-      duration_ms: 137.938314
+      duration_ms: 136.383674
       type: 'test'
       ...
     # Subtest: cancellations racing with new sign-ups never leave an activity overbooked
     ok 3 - cancellations racing with new sign-ups never leave an activity overbooked
       ---
-      duration_ms: 165.689075
+      duration_ms: 185.90504
       type: 'test'
       ...
     # Subtest: Smart Fill never exceeds 125% of capacity even under a burst
     ok 4 - Smart Fill never exceeds 125% of capacity even under a burst
       ---
-      duration_ms: 246.632513
+      duration_ms: 279.575868
       type: 'test'
       ...
     1..4
-ok 5 - concurrency
+ok 10 - concurrency
   ---
-  duration_ms: 1274.066379
+  duration_ms: 1243.30039
   type: 'suite'
   ...
 # Subtest: deployment: website and API on one origin
     # Subtest: serves the React app, its assets and client-side routes
     ok 1 - serves the React app, its assets and client-side routes
       ---
-      duration_ms: 45.828615
+      duration_ms: 51.462637
       type: 'test'
       ...
     # Subtest: keeps JSON errors for unknown API routes and still answers the API
     ok 2 - keeps JSON errors for unknown API routes and still answers the API
       ---
-      duration_ms: 6.459903
+      duration_ms: 10.654201
       type: 'test'
       ...
     1..2
-ok 6 - deployment: website and API on one origin
+ok 11 - deployment: website and API on one origin
   ---
-  duration_ms: 122.382164
+  duration_ms: 135.026033
   type: 'suite'
   ...
 # Subtest: attendance model
     # Subtest: reliability uses a 0.70 prior for new volunteers and moves with history
     ok 1 - reliability uses a 0.70 prior for new volunteers and moves with history
       ---
-      duration_ms: 0.617732
+      duration_ms: 0.711794
       type: 'test'
       ...
     # Subtest: attendance distribution matches brute-force enumeration and sums to 1
     ok 2 - attendance distribution matches brute-force enumeration and sums to 1
       ---
-      duration_ms: 0.350743
+      duration_ms: 0.390629
       type: 'test'
       ...
     # Subtest: probAtLeast handles edge cases
     ok 3 - probAtLeast handles edge cases
       ---
-      duration_ms: 0.159306
+      duration_ms: 0.18749
       type: 'test'
       ...
     # Subtest: decideAcceptance explains every outcome
     ok 4 - decideAcceptance explains every outcome
       ---
-      duration_ms: 0.164353
+      duration_ms: 0.190937
       type: 'test'
       ...
     # Subtest: fill plan reports shortfall, surplus and extra sign-ups needed
     ok 5 - fill plan reports shortfall, surplus and extra sign-ups needed
       ---
-      duration_ms: 0.529017
+      duration_ms: 0.592639
       type: 'test'
       ...
     1..5
-ok 7 - attendance model
+ok 12 - attendance model
   ---
-  duration_ms: 3.482245
+  duration_ms: 3.851936
   type: 'suite'
   ...
 # Subtest: matching engine
     # Subtest: weights sum to 1
     ok 1 - weights sum to 1
       ---
-      duration_ms: 0.170541
+      duration_ms: 0.203486
       type: 'test'
       ...
     # Subtest: converts a UTC instant to Cairo weekday and hour
     ok 2 - converts a UTC instant to Cairo weekday and hour
       ---
-      duration_ms: 22.313066
+      duration_ms: 12.884533
       type: 'test'
       ...
     # Subtest: availability fit is the covered share of the activity hours (unknown without slots)
     ok 3 - availability fit is the covered share of the activity hours (unknown without slots)
       ---
-      duration_ms: 0.797746
+      duration_ms: 0.83417
       type: 'test'
       ...
     # Subtest: scores a perfect match higher than a poor one and explains why
     ok 4 - scores a perfect match higher than a poor one and explains why
       ---
-      duration_ms: 0.747982
+      duration_ms: 0.776872
       type: 'test'
       ...
     # Subtest: uses neutral values for a brand-new volunteer instead of failing (cold start)
     ok 5 - uses neutral values for a brand-new volunteer instead of failing (cold start)
       ---
-      duration_ms: 1.712001
+      duration_ms: 1.588934
       type: 'test'
       ...
     # Subtest: penalises full activities and marks them as waitlist
     ok 6 - penalises full activities and marks them as waitlist
       ---
-      duration_ms: 0.408485
+      duration_ms: 0.501912
       type: 'test'
       ...
     # Subtest: removes clashes, past, cancelled and already-joined activities
     ok 7 - removes clashes, past, cancelled and already-joined activities
       ---
-      duration_ms: 0.965147
+      duration_ms: 1.072242
       type: 'test'
       ...
     1..7
-ok 8 - matching engine
+ok 13 - matching engine
   ---
-  duration_ms: 27.439479
+  duration_ms: 18.230946
   type: 'suite'
   ...
 # Subtest: registration, waitlist and promotion
     # Subtest: confirms until capacity, then waitlists, and promotes automatically after a cancellation
     ok 1 - confirms until capacity, then waitlists, and promotes automatically after a cancellation
       ---
-      duration_ms: 85.95416
+      duration_ms: 114.826257
       type: 'test'
       ...
     # Subtest: rejects duplicate sign-ups (409) and sign-ups for cancelled or missing activities
     ok 2 - rejects duplicate sign-ups (409) and sign-ups for cancelled or missing activities
       ---
-      duration_ms: 37.168159
+      duration_ms: 30.929061
       type: 'test'
       ...
     # Subtest: prevents double-booking overlapping activities (409), but allows back-to-back ones
     ok 3 - prevents double-booking overlapping activities (409), but allows back-to-back ones
       ---
-      duration_ms: 46.84475
+      duration_ms: 47.166704
       type: 'test'
       ...
     # Subtest: keeps volunteers out of each other's registrations (403)
     ok 4 - keeps volunteers out of each other's registrations (403)
       ---
-      duration_ms: 35.735685
+      duration_ms: 47.760507
       type: 'test'
       ...
     # Subtest: applies business rules when the NGO edits an activity
     ok 5 - applies business rules when the NGO edits an activity
       ---
-      duration_ms: 76.047143
+      duration_ms: 103.722739
       type: 'test'
       ...
     # Subtest: records attendance only for the owning NGO, only after the start, and it feeds reliability
     ok 6 - records attendance only for the owning NGO, only after the start, and it feeds reliability
       ---
-      duration_ms: 35.046034
+      duration_ms: 60.826207
       type: 'test'
       ...
     1..6
-ok 9 - registration, waitlist and promotion
+ok 14 - registration, waitlist and promotion
   ---
-  duration_ms: 431.808403
+  duration_ms: 523.017595
   type: 'suite'
   ...
 # Subtest: Smart Fill: attendance-aware overbooking
     # Subtest: accepts extra sign-ups when confirmed volunteers are likely to no-show, up to 125% of capacity
     ok 1 - accepts extra sign-ups when confirmed volunteers are likely to no-show, up to 125% of capacity
       ---
-      duration_ms: 91.619487
+      duration_ms: 112.494776
       type: 'test'
       ...
     # Subtest: does not overbook when Smart Fill is off
     ok 2 - does not overbook when Smart Fill is off
       ---
-      duration_ms: 40.342906
+      duration_ms: 47.148472
       type: 'test'
       ...
     # Subtest: gives the NGO a forecast with advice
     ok 3 - gives the NGO a forecast with advice
       ---
-      duration_ms: 143.751291
+      duration_ms: 172.938812
       type: 'test'
       ...
     1..3
-ok 10 - Smart Fill: attendance-aware overbooking
+ok 15 - Smart Fill: attendance-aware overbooking
   ---
-  duration_ms: 276.260866
+  duration_ms: 333.11982
   type: 'suite'
   ...
 # Subtest: recommendations
     # Subtest: ranks open activities with reasons, hides clashes, and needs a volunteer login
     ok 1 - ranks open activities with reasons, hides clashes, and needs a volunteer login
       ---
-      duration_ms: 66.988239
+      duration_ms: 52.781998
       type: 'test'
       ...
     1..1
-ok 11 - recommendations
+ok 16 - recommendations
   ---
-  duration_ms: 67.153108
+  duration_ms: 52.960364
   type: 'suite'
   ...
-1..11
-# tests 49
-# suites 11
-# pass 49
+1..16
+# tests 58
+# suites 16
+# pass 58
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4279.971533
+# duration_ms 4330.53889

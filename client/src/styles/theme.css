@@ -170,3 +170,21 @@ p, li { max-width: 75ch; }
 @media (max-width: 575.98px) { .plan-panel { padding: 1rem; } }
 
 .btn-outline-primary { --bs-btn-disabled-color: #a8949c; --bs-btn-disabled-border-color: #d9c9cd; }
+
+/* Activity details summary on the manage page */
+.detail-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem 1.5rem; }
+.detail-list > div { border-bottom: 1px solid var(--ath-line); padding-bottom: 0.4rem; }
+.detail-list dt { font-weight: 500; color: var(--ath-muted); }
+.detail-list dd { margin: 0; font-weight: 600; }
+
+/* Tables become stacked cards on phones, so no column is pushed off-screen */
+@media (max-width: 575.98px) {
+  .table-stack thead { display: none; }
+  .table-stack, .table-stack tbody, .table-stack tr { display: block; width: 100%; }
+  .table-stack tr { border: 1px solid var(--ath-line); border-radius: 12px; padding: 0.75rem 0.9rem; margin-bottom: 0.75rem; background: #fff; }
+  .table-stack th[scope="row"] { display: block; border: 0; padding: 0 0 0.4rem; font-size: 1.02rem; }
+  .table-stack td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border: 0; padding: 0.25rem 0; text-align: left !important; }
+  .table-stack td[data-label]::before { content: attr(data-label); font-weight: 500; color: var(--ath-muted); }
+  .table-stack td.stack-actions { justify-content: flex-start; padding-top: 0.5rem; }
+  .table-responsive:has(.table-stack) { overflow: visible; }
+}

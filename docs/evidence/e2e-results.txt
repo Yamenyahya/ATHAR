@@ -1,4 +1,4 @@
-Run on 2026-12-06 (API + Vite dev server + PostgreSQL 16, seeded demo data)
+e2e/run.mjs against a production-mode build (one origin, secure cookies), run on 2026-12-06
 PASS  anonymous: Discover lists activities from the API
 PASS  anonymous: no recommendations section
 PASS  anonymous: protected page redirects to login

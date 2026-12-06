@@ -1,0 +1,17 @@
+e2e/audit.mjs against a production-mode build, run on 2026-12-06
+Audited http://localhost:4000: 13 distinct page patterns, 4 roles x 2 widths.
+/
+/about
+/admin
+/login
+/my-activities
+/ngo
+/ngo/activities/:id
+/opportunities/:id
+/opportunities/:id/join
+/post
+/profile
+/register
+/this-page-does-not-exist
+
+NO PROBLEMS FOUND

@@ -14,8 +14,10 @@ export function AuthProvider({ children }) {
   const login = useCallback(async (credentials) => { const r = await auth.login(credentials); setUser(r.user); return r.user; }, []);
   const register = useCallback(async (details) => { const r = await auth.register(details); setUser(r.user); return r.user; }, []);
   const logout = useCallback(async () => { try { await auth.logout(); } finally { setUser(null); } }, []);
+  /* Re-reads the signed-in user, for example after the organisation name changes. */
+  const refresh = useCallback(async () => { const r = await auth.session(); setUser(r.user); return r.user; }, []);
 
-  const value = useMemo(() => ({ user, ready, login, register, logout }), [user, ready, login, register, logout]);
+  const value = useMemo(() => ({ user, ready, login, register, logout, refresh }), [user, ready, login, register, logout, refresh]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

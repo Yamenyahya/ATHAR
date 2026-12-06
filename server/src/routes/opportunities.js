@@ -27,7 +27,23 @@ const createBody = z.object({
   smartFill: z.boolean().default(false),
 }).strict();
 
-const updateBody = createBody.partial().extend({ status: z.enum(['open', 'cancelled', 'completed']).optional() }).strict();
+/* Built field by field without defaults: with createBody.partial() the defaults (smartFill false, urgent false,
+ * requiredSkills [], mode On-site) were filled in for fields the request left out, so any edit reset them. */
+const updateBody = z.object({
+  title: createBody.shape.title.optional(),
+  description: createBody.shape.description.optional(),
+  cause: z.enum(CAUSES).optional(),
+  city: z.enum(CITIES).optional(),
+  mode: z.enum(MODES).optional(),
+  venue: createBody.shape.venue.optional(),
+  startsAt: createBody.shape.startsAt.optional(),
+  durationHours: createBody.shape.durationHours.optional(),
+  capacity: createBody.shape.capacity.optional(),
+  requiredSkills: z.array(z.enum(SKILLS)).max(5).optional(),
+  urgent: z.boolean().optional(),
+  smartFill: z.boolean().optional(),
+  status: z.enum(['open', 'cancelled', 'completed']).optional(),
+}).strict();
 
 const listQuery = z.object({
   q: z.string().trim().max(100).optional(),

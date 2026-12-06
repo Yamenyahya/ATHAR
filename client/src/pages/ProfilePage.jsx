@@ -11,6 +11,8 @@ import { isEgyptianMobile } from '../utils/validators.js';
 
 const hourLabel = (h) => `${String(h % 24).padStart(2, '0')}:00`;
 
+const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
 export default function ProfilePage() {
   usePageTitle('My profile');
   const loaded = useAsync(() => profile.get(), []);
@@ -77,10 +79,10 @@ export default function ProfilePage() {
           </div>
         </div>
         <fieldset className="mb-3"><legend className="form-label fw-semibold fs-6">My skills</legend>
-          {SKILLS.map((s) => (<div className="form-check form-check-inline" key={s}><input className="form-check-input" type="checkbox" id={`sk-${s}`} checked={form.skills.includes(s)} onChange={() => toggle('skills', s)} /><label className="form-check-label" htmlFor={`sk-${s}`}>{s}</label></div>))}
+          {SKILLS.map((s) => (<div className="form-check form-check-inline" key={s}><input className="form-check-input" type="checkbox" id={`sk-${slug(s)}`} checked={form.skills.includes(s)} onChange={() => toggle('skills', s)} /><label className="form-check-label" htmlFor={`sk-${slug(s)}`}>{s}</label></div>))}
         </fieldset>
         <fieldset className="mb-3"><legend className="form-label fw-semibold fs-6">Causes I care about</legend>
-          {CAUSES.map((c) => (<div className="form-check form-check-inline" key={c}><input className="form-check-input" type="checkbox" id={`in-${c}`} checked={form.interests.includes(c)} onChange={() => toggle('interests', c)} /><label className="form-check-label" htmlFor={`in-${c}`}>{c}</label></div>))}
+          {CAUSES.map((c) => (<div className="form-check form-check-inline" key={c}><input className="form-check-input" type="checkbox" id={`in-${slug(c)}`} checked={form.interests.includes(c)} onChange={() => toggle('interests', c)} /><label className="form-check-label" htmlFor={`in-${slug(c)}`}>{c}</label></div>))}
         </fieldset>
 
         <fieldset className="mb-3">
