@@ -13,8 +13,9 @@ if (jwtSecret.length < 32 || jwtSecret.startsWith('CHANGE_ME')) {
   throw new Error('JWT_SECRET must be a random string of at least 32 characters (see .env.example).');
 }
 
-/* On Render the service's own public URL is provided as RENDER_EXTERNAL_URL; the app and the API share that origin. */
-const frontendOrigin = env.FRONTEND_ORIGIN || env.RENDER_EXTERNAL_URL || required('FRONTEND_ORIGIN');
+/* On Render (RENDER_EXTERNAL_URL) or Railway (RAILWAY_PUBLIC_DOMAIN) the host provides the public address; the app and the API share that origin. */
+const frontendOrigin = env.FRONTEND_ORIGIN || env.RENDER_EXTERNAL_URL
+  || (env.RAILWAY_PUBLIC_DOMAIN && `https://${env.RAILWAY_PUBLIC_DOMAIN}`) || required('FRONTEND_ORIGIN');
 if (frontendOrigin === '*') throw new Error('FRONTEND_ORIGIN must be a single origin, not "*".');
 
 export const config = {

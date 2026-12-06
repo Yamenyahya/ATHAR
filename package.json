@@ -1,0 +1,10 @@
+{
+  "name": "athar",
+  "private": true,
+  "description": "ATHAR deployment entry point: builds the React client and starts the Express API, which serves both on one origin.",
+  "scripts": {
+    "build": "npm ci --prefix client --include=dev && npm run build --prefix client && npm ci --prefix server",
+    "start": "cd server && node src/db/seed-if-empty.js && node src/server.js"
+  },
+  "engines": { "node": "22.x" }
+}
