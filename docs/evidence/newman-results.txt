@@ -4,11 +4,11 @@ ATHAR API (Milestone 2)
 
 ❏ 1. Successful volunteer workflow
 ↳ Health check
-  GET http://localhost:4000/api/health [200 OK, 1.07kB, 20ms]
+  GET http://localhost:4000/api/health [200 OK, 1.07kB, 21ms]
   ✓  status is 200
 
 ↳ Log in as volunteer
-  POST http://localhost:4000/api/auth/login [200 OK, 1.74kB, 80ms]
+  POST http://localhost:4000/api/auth/login [200 OK, 1.74kB, 94ms]
   ✓  status is 200
 
 ↳ Who am I
@@ -17,62 +17,72 @@ ATHAR API (Milestone 2)
   ✓  role is volunteer
 
 ↳ Update profile (free hours, skills)
-  PATCH http://localhost:4000/api/profile [200 OK, 1.41kB, 21ms]
+  PATCH http://localhost:4000/api/profile [200 OK, 1.41kB, 13ms]
   ✓  status is 200
 
 ↳ Recommendations with reasons
-  GET http://localhost:4000/api/recommendations?limit=3 [200 OK, 4.18kB, 21ms]
+  GET http://localhost:4000/api/recommendations?limit=3 [200 OK, 4.18kB, 20ms]
   ✓  status is 200
   ✓  every result explains itself
+
+↳ Ask the assistant for matches
+  POST http://localhost:4000/api/assistant/message [200 OK, 2.44kB, 17ms]
+  ✓  status is 200
+  ✓  returns activity cards with reasons
+  ✓  returns the conversation context
 
 ↳ Find the meal-box activity
   GET http://localhost:4000/api/opportunities?q=meal&limit=1 [200 OK, 1.88kB, 9ms]
   ✓  status is 200
 
 ↳ Join (Smart Fill decides)
-  POST http://localhost:4000/api/opportunities/12d2c929-5071-4e02-b4ed-9eaa9e38071e/registrations [201 Created, 1.32kB, 14ms]
+  POST http://localhost:4000/api/opportunities/8a9ab70c-7087-4fcb-8d21-20ce1c46bf95/registrations [201 Created, 1.32kB, 12ms]
   ✓  status is 201
   ✓  confirmed or waitlisted with a reason
 
 ↳ My registrations
-  GET http://localhost:4000/api/registrations/me [200 OK, 2.06kB, 6ms]
+  GET http://localhost:4000/api/registrations/me [200 OK, 2.06kB, 7ms]
   ✓  status is 200
 
 ↳ Edit my note
-  PATCH http://localhost:4000/api/registrations/58170962-4f71-4cf4-b15c-918c7ceb71b3 [200 OK, 1.35kB, 8ms]
+  PATCH http://localhost:4000/api/registrations/3f9d5ec7-b399-4805-bba1-cca8dec57147 [200 OK, 1.35kB, 7ms]
   ✓  status is 200
 
 ↳ Audit trail
-  GET http://localhost:4000/api/registrations/58170962-4f71-4cf4-b15c-918c7ceb71b3/events [200 OK, 1.25kB, 10ms]
+  GET http://localhost:4000/api/registrations/3f9d5ec7-b399-4805-bba1-cca8dec57147/events [200 OK, 1.25kB, 5ms]
   ✓  status is 200
   ✓  has at least one event
 
 ↳ Cancel my registration
-  DELETE http://localhost:4000/api/registrations/58170962-4f71-4cf4-b15c-918c7ceb71b3 [200 OK, 1.37kB, 20ms]
+  DELETE http://localhost:4000/api/registrations/3f9d5ec7-b399-4805-bba1-cca8dec57147 [200 OK, 1.37kB, 13ms]
   ✓  status is 200
 
 ↳ Log out
-  POST http://localhost:4000/api/auth/logout [204 No Content, 1.06kB, 6ms]
+  POST http://localhost:4000/api/auth/logout [204 No Content, 1.06kB, 5ms]
   ✓  status is 204
 
 ❏ 2. Rejected invalid requests
 ↳ Register with bad email, weak password, short name
-  POST http://localhost:4000/api/auth/register [400 Bad Request, 1.56kB, 6ms]
+  POST http://localhost:4000/api/auth/register [400 Bad Request, 1.56kB, 4ms]
   ✓  status is 400
   ✓  field errors are listed
   ✓  no stack trace or file paths leaked
 
 ↳ Log in with a wrong password
-  POST http://localhost:4000/api/auth/login [401 Unauthorized, 1.3kB, 66ms]
+  POST http://localhost:4000/api/auth/login [401 Unauthorized, 1.3kB, 65ms]
   ✓  status is 401
 
 ↳ Malformed activity id
   GET http://localhost:4000/api/opportunities/not-a-uuid [400 Bad Request, 1.26kB, 3ms]
   ✓  status is 400
 
+↳ Assistant rejects a tampered context
+  POST http://localhost:4000/api/assistant/message [400 Bad Request, 1.38kB, 4ms]
+  ✓  status is 400
+
 ❏ 3. Unauthorized access attempts
 ↳ Anonymous reads registrations (not logged in)
-  GET http://localhost:4000/api/registrations/me [401 Unauthorized, 1.19kB, 3ms]
+  GET http://localhost:4000/api/registrations/me [401 Unauthorized, 1.19kB, 2ms]
   ✓  status is 401
 
 ↳ Log in as volunteer again
@@ -80,11 +90,11 @@ ATHAR API (Milestone 2)
   ✓  status is 200
 
 ↳ Volunteer tries to post an activity
-  POST http://localhost:4000/api/opportunities [403 Forbidden, 1.2kB, 4ms]
+  POST http://localhost:4000/api/opportunities [403 Forbidden, 1.2kB, 3ms]
   ✓  status is 403
 
 ↳ Volunteer opens the NGO roster
-  GET http://localhost:4000/api/opportunities/12d2c929-5071-4e02-b4ed-9eaa9e38071e/registrations [403 Forbidden, 1.2kB, 4ms]
+  GET http://localhost:4000/api/opportunities/8a9ab70c-7087-4fcb-8d21-20ce1c46bf95/registrations [403 Forbidden, 1.2kB, 5ms]
   ✓  status is 403
 
 ↳ Log out
@@ -93,48 +103,48 @@ ATHAR API (Milestone 2)
 
 ❏ 4. NGO CRUD and ownership
 ↳ Log in as NGO 1
-  POST http://localhost:4000/api/auth/login [200 OK, 1.82kB, 69ms]
+  POST http://localhost:4000/api/auth/login [200 OK, 1.82kB, 76ms]
   ✓  status is 200
 
 ↳ CREATE activity
-  POST http://localhost:4000/api/opportunities [201 Created, 1.75kB, 13ms]
+  POST http://localhost:4000/api/opportunities [201 Created, 1.75kB, 9ms]
   ✓  status is 201
 
 ↳ READ activity
-  GET http://localhost:4000/api/opportunities/d865cbbd-2c1e-4ab4-be6f-cf5e6371ba2b [200 OK, 1.75kB, 4ms]
+  GET http://localhost:4000/api/opportunities/be95178c-cd32-46f4-ab2b-fcaec9bfee95 [200 OK, 1.75kB, 3ms]
   ✓  status is 200
 
 ↳ UPDATE activity
-  PATCH http://localhost:4000/api/opportunities/d865cbbd-2c1e-4ab4-be6f-cf5e6371ba2b [200 OK, 1.75kB, 10ms]
+  PATCH http://localhost:4000/api/opportunities/be95178c-cd32-46f4-ab2b-fcaec9bfee95 [200 OK, 1.75kB, 10ms]
   ✓  status is 200
   ✓  capacity changed
 
 ↳ Invalid create (capacity 0, bad cause, past date)
-  POST http://localhost:4000/api/opportunities [400 Bad Request, 1.48kB, 5ms]
+  POST http://localhost:4000/api/opportunities [400 Bad Request, 1.48kB, 4ms]
   ✓  status is 400
 
 ↳ Smart Fill forecast
-  GET http://localhost:4000/api/opportunities/12d2c929-5071-4e02-b4ed-9eaa9e38071e/fill-plan [200 OK, 1.51kB, 6ms]
+  GET http://localhost:4000/api/opportunities/8a9ab70c-7087-4fcb-8d21-20ce1c46bf95/fill-plan [200 OK, 1.51kB, 5ms]
   ✓  status is 200
   ✓  forecast has probability and advice
 
 ↳ Find another NGO's activity
-  GET http://localhost:4000/api/opportunities?q=maths&limit=1 [200 OK, 1.81kB, 5ms]
+  GET http://localhost:4000/api/opportunities?q=maths&limit=1 [200 OK, 1.81kB, 4ms]
 
 ↳ Edit another NGO's activity (forbidden)
-  PATCH http://localhost:4000/api/opportunities/a89c38d9-ada8-4a70-8dd5-cd393a675799 [403 Forbidden, 1.22kB, 5ms]
+  PATCH http://localhost:4000/api/opportunities/9cda7327-dc88-4ae0-81d5-981256a2b1b4 [403 Forbidden, 1.22kB, 4ms]
   ✓  status is 403
 
 ↳ DELETE activity
-  DELETE http://localhost:4000/api/opportunities/d865cbbd-2c1e-4ab4-be6f-cf5e6371ba2b [204 No Content, 957B, 6ms]
+  DELETE http://localhost:4000/api/opportunities/be95178c-cd32-46f4-ab2b-fcaec9bfee95 [204 No Content, 957B, 5ms]
   ✓  status is 204
 
 ↳ READ deleted activity
-  GET http://localhost:4000/api/opportunities/d865cbbd-2c1e-4ab4-be6f-cf5e6371ba2b [404 Not Found, 1.19kB, 4ms]
+  GET http://localhost:4000/api/opportunities/be95178c-cd32-46f4-ab2b-fcaec9bfee95 [404 Not Found, 1.19kB, 6ms]
   ✓  status is 404
 
 ↳ Log out
-  POST http://localhost:4000/api/auth/logout [204 No Content, 1.06kB, 4ms]
+  POST http://localhost:4000/api/auth/logout [204 No Content, 1.06kB, 3ms]
   ✓  status is 204
 
 ┌─────────────────────────┬──────────────────┬──────────────────┐
@@ -142,17 +152,17 @@ ATHAR API (Milestone 2)
 ├─────────────────────────┼──────────────────┼──────────────────┤
 │              iterations │                1 │                0 │
 ├─────────────────────────┼──────────────────┼──────────────────┤
-│                requests │               31 │                0 │
+│                requests │               33 │                0 │
 ├─────────────────────────┼──────────────────┼──────────────────┤
-│            test-scripts │               31 │                0 │
+│            test-scripts │               33 │                0 │
 ├─────────────────────────┼──────────────────┼──────────────────┤
 │      prerequest-scripts │                1 │                0 │
 ├─────────────────────────┼──────────────────┼──────────────────┤
-│              assertions │               38 │                0 │
+│              assertions │               42 │                0 │
 ├─────────────────────────┴──────────────────┴──────────────────┤
-│ total run duration: 980ms                                     │
+│ total run duration: 1005ms                                    │
 ├───────────────────────────────────────────────────────────────┤
-│ total data received: 12.53kB (approx)                         │
+│ total data received: 14.03kB (approx)                         │
 ├───────────────────────────────────────────────────────────────┤
-│ average response time: 16ms [min: 3ms, max: 80ms, s.d.: 21ms] │
+│ average response time: 15ms [min: 2ms, max: 94ms, s.d.: 23ms] │
 └───────────────────────────────────────────────────────────────┘

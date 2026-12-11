@@ -1,4 +1,5 @@
 import { Route, Routes } from 'react-router-dom';
+import AssistantWidget from './components/AssistantWidget.jsx';
 import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import RequireRole from './components/RequireRole.jsx';
@@ -39,6 +40,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <AssistantWidget />
     </>
   );
 }

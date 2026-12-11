@@ -93,7 +93,7 @@ export default function MyActivitiesPage() {
       {list.status === 'ready' && list.data.data.length > 0 && (
         <div className="row g-4">
           {list.data.data.map((reg) => (
-            <div key={reg.id} className="col-12 col-md-6 col-xl-4">
+            <div key={reg.id} className="col-12 col-md-6 col-xl-4 reg-col">
               <OpportunityCard
                 opportunity={reg.opportunity}
                 actions={

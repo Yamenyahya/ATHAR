@@ -26,7 +26,7 @@ Generated from a live run by `server/scripts/generate-api-docs.mjs`, so the exam
 | 403 | Signed in but not allowed (wrong role, not the owner, wrong origin) |
 | 404 | Not found |
 | 409 | Business rule conflict (`TIME_CONFLICT`, `ALREADY_REGISTERED`, `ACTIVITY_CLOSED`, `HAS_REGISTRATIONS`, `CAPACITY_BELOW_CONFIRMED`, `TIME_LOCKED`, `EMAIL_TAKEN`...) |
-| 429 | Too many login or registration attempts |
+| 429 | Too many login or registration attempts, or assistant messages (40 a minute) |
 | 500 | Unexpected error. The body is generic; details (including stack) are only in the server log |
 
 ## The four required business endpoints (full CRUD on activities)
@@ -50,12 +50,11 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 | Profile | PATCH | `/api/profile` | Update profile fields and replace free-hour slots (weekday 0 = Sunday, Cairo time). | Volunteer | `{ fullName?, phone?, city?, skills?, interests?, availability?: [{ weekday, startHour, endHour }] }` |
 | Organisation | GET | `/api/organizations/me` | The NGO user's organisation. | NGO | none |
 | Organisation | PATCH | `/api/organizations/me` | Edit organisation name, contact email or city. | NGO | `{ name?, contactEmail?, city? }` |
-| Organisation | GET | `/api/organizations` | Every organisation with its owner and activity counts, unverified first (admin review page). | Admin | none |
 | Organisation | PATCH | `/api/organizations/:id/verify` | Mark an organisation verified or not (manual document check). | Admin | `{ verified: boolean }` |
 | Activities (CRUD) | GET | `/api/opportunities` | **READ (list).** Open future activities. Query: `q, city, cause, urgent, skillBased, includePast, limit (1-100), offset`. | Public | none |
 | Activities (CRUD) | GET | `/api/opportunities/:id` | **READ (one).** | Public | none |
 | Activities (CRUD) | POST | `/api/opportunities` | **CREATE.** Post an activity for the NGO's organisation. | NGO | `{ title, description, cause, city, mode?, venue, startsAt (future ISO), durationHours 1-12, capacity 1-500, requiredSkills?, urgent?, smartFill? }` |
-| Activities (CRUD) | PATCH | `/api/opportunities/:id` | **UPDATE.** Edit own activity. Rules: capacity cannot drop below confirmed volunteers; time is locked once volunteers are confirmed; only the fields sent are changed (others keep their values); `status: "cancelled"` cancels every registration; `status: "completed"` is allowed only after the start time; cancelled and completed activities are final (409 `ACTIVITY_CLOSED`); raising capacity promotes the waitlist. | NGO (owner) | any subset of the create fields plus `status` |
+| Activities (CRUD) | PATCH | `/api/opportunities/:id` | **UPDATE.** Edit own activity. Rules: capacity cannot drop below confirmed volunteers; time is locked once volunteers are confirmed; `status: "cancelled"` cancels every registration; raising capacity promotes the waitlist. | NGO (owner) | any subset of the create fields plus `status` |
 | Activities (CRUD) | DELETE | `/api/opportunities/:id` | **DELETE.** Only when nobody has registered (otherwise 409 `HAS_REGISTRATIONS`: cancel instead). | NGO (owner) | none |
 | Activities | GET | `/api/opportunities/mine` | All activities of the NGO's organisation, any status. | NGO | none |
 | Registrations | POST | `/api/opportunities/:id/registrations` | Join. Runs in one transaction with row locks: no overbooking, no double-booking. Result is `confirmed` or `waitlisted`, with the reason (Smart Fill policy). | Volunteer | `{ transport?: "own"|"ride-share"|"public", notes? (max 200) }` |
@@ -65,6 +64,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 | Registrations | GET | `/api/registrations/:id/events` | Audit trail of automatic decisions for one registration. | Volunteer (own) / NGO (owner) | none |
 | Registrations | GET | `/api/opportunities/:id/registrations` | Roster with each volunteer's estimated reliability. | NGO (owner) | none |
 | Advanced feature | GET | `/api/recommendations` | Match-score ranking of open activities for this volunteer, with reasons. Query: `limit` (1-20). | Volunteer | none |
+| Assistant | POST | `/api/assistant/message` | The "Ask Athar" assistant. Understands short English or Egyptian-Arabic messages, searches with the match score, and (after the user says yes) joins, cancels or saves preferences for the signed-in volunteer; forecasts for NGOs. Stateless: the browser sends back `context`. Rate limit 40/min. | Public (actions need a volunteer or NGO session) | `{ message (1-500), context?, action?: { type: "join"|"details"|"cancel", id } }` |
 | Advanced feature | GET | `/api/opportunities/:id/fill-plan` | Smart Fill forecast: probability of enough volunteers, expected shortfall/surplus, attendance distribution and advice. | NGO (owner) | none |
 | System | GET | `/api/health` | Liveness and database check. | Public | none |
 
@@ -77,15 +77,15 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 ```json
 {
   "user": {
-    "id": "266f0398-613e-4c41-81dc-2a3df34a554f",
-    "email": "demo.1795971481653@example.test",
+    "id": "6525282b-e7a1-47f4-900a-20187a329c17",
+    "email": "demo.1797031518787@example.test",
     "fullName": "Demo Volunteer",
     "phone": null,
     "role": "volunteer",
     "city": "Cairo",
     "skills": [],
     "interests": [],
-    "createdAt": "2026-11-29T16:58:01.718Z"
+    "createdAt": "2026-12-11T23:25:19.011Z"
   }
 }
 ```
@@ -115,7 +115,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
         "message": "Enter at least 3 characters."
       }
     ],
-    "requestId": "835df833-7710-49a0-8b2b-006fe9cf8d27"
+    "requestId": "c881f75f-1aeb-4b15-9cb9-8ee8deb0f52c"
   }
 }
 ```
@@ -127,7 +127,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 ```json
 {
   "user": {
-    "id": "ec7237f0-ce7e-4b63-8c48-8899f6ce16ee",
+    "id": "4da02bbf-023d-4242-b5b6-ddafbbfe14c6",
     "email": "vol13@athar.test",
     "fullName": "Rana Tamer",
     "phone": null,
@@ -140,7 +140,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
       "Education",
       "Food"
     ],
-    "createdAt": "2026-11-29T16:57:58.119Z"
+    "createdAt": "2026-12-11T23:25:15.514Z"
   }
 }
 ```
@@ -152,7 +152,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
   "error": {
     "code": "INVALID_CREDENTIALS",
     "message": "Incorrect email or password.",
-    "requestId": "8a40dcf7-cc63-4778-9350-a6da20847218"
+    "requestId": "962483dc-2d32-4b6d-9c21-c6186d72767e"
   }
 }
 ```
@@ -172,7 +172,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
   "error": {
     "code": "UNAUTHORIZED",
     "message": "Your session has ended. Please log in again.",
-    "requestId": "df18dc3c-b06e-4ffb-8564-7494710dad05"
+    "requestId": "4093de3d-c0cb-444e-8def-6ae88baa66c8"
   }
 }
 ```
@@ -184,7 +184,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 ```json
 {
   "user": {
-    "id": "ec7237f0-ce7e-4b63-8c48-8899f6ce16ee",
+    "id": "4da02bbf-023d-4242-b5b6-ddafbbfe14c6",
     "email": "vol13@athar.test",
     "fullName": "Rana Tamer",
     "phone": null,
@@ -197,7 +197,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
       "Education",
       "Food"
     ],
-    "createdAt": "2026-11-29T16:57:58.119Z",
+    "createdAt": "2026-12-11T23:25:15.514Z",
     "organization": null
   }
 }
@@ -208,15 +208,15 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 ```json
 {
   "user": {
-    "id": "266f0398-613e-4c41-81dc-2a3df34a554f",
-    "email": "demo.1795971481653@example.test",
+    "id": "6525282b-e7a1-47f4-900a-20187a329c17",
+    "email": "demo.1797031518787@example.test",
     "fullName": "Demo Volunteer",
     "phone": null,
     "role": "volunteer",
     "city": "Cairo",
     "skills": [],
     "interests": [],
-    "createdAt": "2026-11-29T16:58:01.718Z",
+    "createdAt": "2026-12-11T23:25:19.011Z",
     "organization": null
   }
 }
@@ -229,7 +229,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 ```json
 {
   "profile": {
-    "id": "ec7237f0-ce7e-4b63-8c48-8899f6ce16ee",
+    "id": "4da02bbf-023d-4242-b5b6-ddafbbfe14c6",
     "email": "vol13@athar.test",
     "fullName": "Rana Tamer",
     "phone": null,
@@ -242,7 +242,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
       "Education",
       "Food"
     ],
-    "createdAt": "2026-11-29T16:57:58.119Z",
+    "createdAt": "2026-12-11T23:25:15.514Z",
     "availability": [
       {
         "weekday": 2,
@@ -275,7 +275,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 ```json
 {
   "profile": {
-    "id": "ec7237f0-ce7e-4b63-8c48-8899f6ce16ee",
+    "id": "4da02bbf-023d-4242-b5b6-ddafbbfe14c6",
     "email": "vol13@athar.test",
     "fullName": "Rana Tamer",
     "phone": null,
@@ -288,7 +288,7 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
       "Education",
       "Food"
     ],
-    "createdAt": "2026-11-29T16:57:58.119Z",
+    "createdAt": "2026-12-11T23:25:15.514Z",
     "availability": [
       {
         "weekday": 5,
@@ -311,55 +311,13 @@ Registrations (join, list, edit, cancel), the profile, the organisation and the 
 ```json
 {
   "organization": {
-    "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+    "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
     "name": "Nile Table Foundation",
     "contactEmail": "ngo1@athar.test",
     "city": "Cairo",
     "verified": true,
-    "verifiedAt": "2026-11-29T16:57:58.097Z"
+    "verifiedAt": "2026-12-11T23:25:15.490Z"
   }
-}
-```
-
-### GET /api/organizations
-Admin only (volunteers and NGOs get 403, visitors 401). Shortened to two organisations.
-
-```http
-GET /api/organizations
-Cookie: athar_token=<admin token>
-```
-```json
-{
-  "data": [
-    {
-      "id": "aad55141-d0e0-4643-beb7-030951ab39da",
-      "name": "Warm Hands Mansoura",
-      "contactEmail": "ngo3@athar.test",
-      "city": "Mansoura",
-      "verified": false,
-      "verifiedAt": null,
-      "owner": {
-        "name": "Warm Hands Coordinator",
-        "email": "ngo3@athar.test"
-      },
-      "activityCount": 2,
-      "upcomingCount": 2
-    },
-    {
-      "id": "03c67d96-5d5b-4c6e-8d24-d493fcd70b4e",
-      "name": "Bright Steps Learning",
-      "contactEmail": "ngo2@athar.test",
-      "city": "Giza",
-      "verified": true,
-      "verifiedAt": "2026-12-06T19:48:06.960Z",
-      "owner": {
-        "name": "Bright Steps Coordinator",
-        "email": "ngo2@athar.test"
-      },
-      "activityCount": 3,
-      "upcomingCount": 2
-    }
-  ]
 }
 ```
 
@@ -370,12 +328,12 @@ Cookie: athar_token=<admin token>
 ```json
 {
   "organization": {
-    "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+    "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
     "name": "Nile Table Foundation",
     "contactEmail": "ngo1@athar.test",
     "city": "Cairo",
     "verified": true,
-    "verifiedAt": "2026-11-29T16:58:01.870Z"
+    "verifiedAt": "2026-12-11T23:25:19.254Z"
   }
 }
 ```
@@ -388,14 +346,14 @@ Cookie: athar_token=<admin token>
 {
   "data": [
     {
-      "id": "61d8187c-f75a-466d-aab8-b85488a2ba63",
+      "id": "37556b54-2246-4b12-8baa-05a6040ce18a",
       "title": "Pack 3,000 meal boxes for weekend distribution",
       "description": "Boxes must leave the hall by the afternoon. A team lead briefs everyone at the start. S...",
       "cause": "Food",
       "city": "Cairo",
       "mode": "On-site",
       "venue": "Community hall, Nasr City",
-      "startsAt": "2026-12-02T08:00:00.000Z",
+      "startsAt": "2026-12-14T08:00:00.000Z",
       "durationHours": 4,
       "capacity": 10,
       "requiredSkills": [],
@@ -403,7 +361,7 @@ Cookie: athar_token=<admin token>
       "smartFill": true,
       "status": "open",
       "organization": {
-        "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+        "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
         "name": "Nile Table Foundation",
         "verified": true
       },
@@ -411,8 +369,8 @@ Cookie: athar_token=<admin token>
       "waitlistCount": 0,
       "spotsLeft": 0,
       "organizationVerified": true,
-      "createdAt": "2026-11-29T16:57:58.148Z",
-      "updatedAt": "2026-11-29T16:57:58.148Z"
+      "createdAt": "2026-12-11T23:25:15.563Z",
+      "updatedAt": "2026-12-11T23:25:15.563Z"
     },
     "..."
   ],
@@ -431,14 +389,14 @@ Cookie: athar_token=<admin token>
 ```json
 {
   "opportunity": {
-    "id": "82821d2c-0b2f-466c-bce3-e196f3b23ac9",
+    "id": "63f29b3e-b1af-4a0a-bf0b-c7b129539bec",
     "title": "Weekend school repainting day",
     "description": "Paint classrooms and hallways with a team lead. Paint and brushes are provided.",
     "cause": "Community",
     "city": "Cairo",
     "mode": "On-site",
     "venue": "Public school, Heliopolis",
-    "startsAt": "2026-12-05T16:58:01.653Z",
+    "startsAt": "2026-12-17T23:25:18.787Z",
     "durationHours": 4,
     "capacity": 15,
     "requiredSkills": [],
@@ -446,7 +404,7 @@ Cookie: athar_token=<admin token>
     "smartFill": true,
     "status": "open",
     "organization": {
-      "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+      "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
       "name": "Nile Table Foundation",
       "verified": true
     },
@@ -454,8 +412,8 @@ Cookie: athar_token=<admin token>
     "waitlistCount": 0,
     "spotsLeft": 15,
     "organizationVerified": true,
-    "createdAt": "2026-11-29T16:58:01.879Z",
-    "updatedAt": "2026-11-29T16:58:01.879Z"
+    "createdAt": "2026-12-11T23:25:19.264Z",
+    "updatedAt": "2026-12-11T23:25:19.264Z"
   }
 }
 ```
@@ -467,7 +425,7 @@ Cookie: athar_token=<admin token>
   "error": {
     "code": "NOT_FOUND",
     "message": "We could not find that activity.",
-    "requestId": "f5fb318c-6561-419b-9d91-189cd3239d65"
+    "requestId": "88c4b265-d8f8-4750-8a2a-ac3451e457fc"
   }
 }
 ```
@@ -479,14 +437,14 @@ Cookie: athar_token=<admin token>
 ```json
 {
   "opportunity": {
-    "id": "82821d2c-0b2f-466c-bce3-e196f3b23ac9",
+    "id": "63f29b3e-b1af-4a0a-bf0b-c7b129539bec",
     "title": "Weekend school repainting day",
     "description": "Paint classrooms and hallways with a team lead. Paint and brushes are provided.",
     "cause": "Community",
     "city": "Cairo",
     "mode": "On-site",
     "venue": "Public school, Heliopolis",
-    "startsAt": "2026-12-05T16:58:01.653Z",
+    "startsAt": "2026-12-17T23:25:18.787Z",
     "durationHours": 4,
     "capacity": 15,
     "requiredSkills": [],
@@ -494,7 +452,7 @@ Cookie: athar_token=<admin token>
     "smartFill": true,
     "status": "open",
     "organization": {
-      "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+      "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
       "name": "Nile Table Foundation",
       "verified": true
     },
@@ -502,8 +460,8 @@ Cookie: athar_token=<admin token>
     "waitlistCount": 0,
     "spotsLeft": 15,
     "organizationVerified": true,
-    "createdAt": "2026-11-29T16:58:01.879Z",
-    "updatedAt": "2026-11-29T16:58:01.879Z"
+    "createdAt": "2026-12-11T23:25:19.264Z",
+    "updatedAt": "2026-12-11T23:25:19.264Z"
   }
 }
 ```
@@ -529,7 +487,7 @@ Cookie: athar_token=<admin token>
         "message": "Too small: expected number to be >=1"
       }
     ],
-    "requestId": "713190f4-d438-4bf8-a7a3-999b2e0743b3"
+    "requestId": "8d6c35f6-1fa3-4e0b-a0ac-f2a4056c563b"
   }
 }
 ```
@@ -541,7 +499,7 @@ Cookie: athar_token=<admin token>
   "error": {
     "code": "FORBIDDEN",
     "message": "This action is only available to: ngo.",
-    "requestId": "20bd94c7-7ec9-4f25-9c6c-b2d21eb06bf0"
+    "requestId": "2aa27ed4-9008-4162-b0a6-9861d27fa5fd"
   }
 }
 ```
@@ -553,22 +511,22 @@ Cookie: athar_token=<admin token>
 ```json
 {
   "opportunity": {
-    "id": "82821d2c-0b2f-466c-bce3-e196f3b23ac9",
+    "id": "63f29b3e-b1af-4a0a-bf0b-c7b129539bec",
     "title": "Weekend school repainting day",
     "description": "Paint classrooms and hallways with a team lead. Paint and brushes are provided.",
     "cause": "Community",
     "city": "Cairo",
     "mode": "On-site",
     "venue": "Public school, Heliopolis",
-    "startsAt": "2026-12-05T16:58:01.653Z",
+    "startsAt": "2026-12-17T23:25:18.787Z",
     "durationHours": 4,
     "capacity": 20,
     "requiredSkills": [],
     "urgent": true,
-    "smartFill": false,
+    "smartFill": true,
     "status": "open",
     "organization": {
-      "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+      "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
       "name": "Nile Table Foundation",
       "verified": true
     },
@@ -576,8 +534,8 @@ Cookie: athar_token=<admin token>
     "waitlistCount": 0,
     "spotsLeft": 20,
     "organizationVerified": true,
-    "createdAt": "2026-11-29T16:58:01.879Z",
-    "updatedAt": "2026-11-29T16:58:01.895Z"
+    "createdAt": "2026-12-11T23:25:19.264Z",
+    "updatedAt": "2026-12-11T23:25:19.283Z"
   }
 }
 ```
@@ -589,7 +547,7 @@ Cookie: athar_token=<admin token>
   "error": {
     "code": "FORBIDDEN",
     "message": "You can only manage activities that belong to your organisation.",
-    "requestId": "9f7d5c15-7e3f-41f7-9c7b-db4c58346dd2"
+    "requestId": "bf75a385-d965-4d91-81a7-6c686106f78b"
   }
 }
 ```
@@ -610,14 +568,14 @@ Cookie: athar_token=<admin token>
 {
   "data": [
     {
-      "id": "22fcf9c4-94a9-4448-af39-8ef486e8ac74",
+      "id": "daa6fc14-5ef5-43e6-ac3f-d5e287e99661",
       "title": "Help a small charity close its year-end books",
       "description": "Reconcile donation receipts with the bank statement and prepare a one-page summary.",
       "cause": "Community",
       "city": "Cairo",
       "mode": "Online",
       "venue": "Online, shared spreadsheet",
-      "startsAt": "2026-12-11T16:00:00.000Z",
+      "startsAt": "2026-12-23T16:00:00.000Z",
       "durationHours": 3,
       "capacity": 3,
       "requiredSkills": [
@@ -627,7 +585,7 @@ Cookie: athar_token=<admin token>
       "smartFill": false,
       "status": "open",
       "organization": {
-        "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+        "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
         "name": "Nile Table Foundation",
         "verified": true
       },
@@ -635,8 +593,8 @@ Cookie: athar_token=<admin token>
       "waitlistCount": 0,
       "spotsLeft": 3,
       "organizationVerified": true,
-      "createdAt": "2026-11-29T16:57:58.152Z",
-      "updatedAt": "2026-11-29T16:57:58.152Z"
+      "createdAt": "2026-12-11T23:25:15.567Z",
+      "updatedAt": "2026-12-11T23:25:15.567Z"
     },
     "..."
   ]
@@ -650,10 +608,10 @@ Cookie: athar_token=<admin token>
 ```json
 {
   "registration": {
-    "id": "46f5b69e-11ac-4e75-a6ff-c7d824d1e0d2",
+    "id": "cf2558b0-46f5-4b6d-8863-84230a45081c",
     "status": "confirmed",
-    "code": "ATH-XF2K66",
-    "opportunityId": "61d8187c-f75a-466d-aab8-b85488a2ba63"
+    "code": "ATH-687HUK",
+    "opportunityId": "37556b54-2246-4b12-8baa-05a6040ce18a"
   },
   "decision": {
     "accept": true,
@@ -670,7 +628,7 @@ Cookie: athar_token=<admin token>
   "error": {
     "code": "ALREADY_REGISTERED",
     "message": "You are already signed up for this activity.",
-    "requestId": "dffd20b9-1505-4b6f-b63e-12b960b2eb3c"
+    "requestId": "313a07e2-6072-48b9-9260-872eb488f15c"
   }
 }
 ```
@@ -683,22 +641,22 @@ Cookie: athar_token=<admin token>
 {
   "data": [
     {
-      "id": "46f5b69e-11ac-4e75-a6ff-c7d824d1e0d2",
+      "id": "cf2558b0-46f5-4b6d-8863-84230a45081c",
       "status": "confirmed",
-      "code": "ATH-XF2K66",
+      "code": "ATH-687HUK",
       "transport": "public",
       "notes": "Happy to carry boxes",
       "waitlistPosition": null,
-      "createdAt": "2026-11-29T16:58:01.907Z",
+      "createdAt": "2026-12-11T23:25:19.297Z",
       "opportunity": {
-        "id": "61d8187c-f75a-466d-aab8-b85488a2ba63",
+        "id": "37556b54-2246-4b12-8baa-05a6040ce18a",
         "title": "Pack 3,000 meal boxes for weekend distribution",
         "description": "Boxes must leave the hall by the afternoon. A team lead briefs everyone at the start. S...",
         "cause": "Food",
         "city": "Cairo",
         "mode": "On-site",
         "venue": "Community hall, Nasr City",
-        "startsAt": "2026-12-02T08:00:00.000Z",
+        "startsAt": "2026-12-14T08:00:00.000Z",
         "durationHours": 4,
         "capacity": 10,
         "requiredSkills": [],
@@ -706,7 +664,7 @@ Cookie: athar_token=<admin token>
         "smartFill": true,
         "status": "open",
         "organization": {
-          "id": "ec0ec19f-303a-4ca2-8ef1-236b13fca864",
+          "id": "5f6f985e-c3ef-4376-a42c-e7327b7e83ef",
           "name": "Nile Table Foundation",
           "verified": true
         },
@@ -714,8 +672,8 @@ Cookie: athar_token=<admin token>
         "waitlistCount": 0,
         "spotsLeft": 0,
         "organizationVerified": true,
-        "createdAt": "2026-11-29T16:57:58.148Z",
-        "updatedAt": "2026-11-29T16:57:58.148Z"
+        "createdAt": "2026-12-11T23:25:15.563Z",
+        "updatedAt": "2026-12-11T23:25:15.563Z"
       }
     }
   ]
@@ -729,14 +687,14 @@ Cookie: athar_token=<admin token>
 ```json
 {
   "registration": {
-    "id": "46f5b69e-11ac-4e75-a6ff-c7d824d1e0d2",
+    "id": "cf2558b0-46f5-4b6d-8863-84230a45081c",
     "status": "confirmed",
-    "code": "ATH-XF2K66",
+    "code": "ATH-687HUK",
     "transport": "public",
     "notes": "I can also bring a trolley",
-    "opportunityId": "61d8187c-f75a-466d-aab8-b85488a2ba63",
-    "createdAt": "2026-11-29T16:58:01.907Z",
-    "updatedAt": "2026-11-29T16:58:01.922Z"
+    "opportunityId": "37556b54-2246-4b12-8baa-05a6040ce18a",
+    "createdAt": "2026-12-11T23:25:19.297Z",
+    "updatedAt": "2026-12-11T23:25:19.317Z"
   }
 }
 ```
@@ -748,14 +706,14 @@ Cookie: athar_token=<admin token>
 ```json
 {
   "registration": {
-    "id": "46f5b69e-11ac-4e75-a6ff-c7d824d1e0d2",
+    "id": "cf2558b0-46f5-4b6d-8863-84230a45081c",
     "status": "cancelled",
-    "code": "ATH-XF2K66",
+    "code": "ATH-687HUK",
     "transport": "public",
     "notes": "I can also bring a trolley",
-    "opportunityId": "61d8187c-f75a-466d-aab8-b85488a2ba63",
-    "createdAt": "2026-11-29T16:58:01.907Z",
-    "updatedAt": "2026-11-29T16:58:01.959Z"
+    "opportunityId": "37556b54-2246-4b12-8baa-05a6040ce18a",
+    "createdAt": "2026-12-11T23:25:19.297Z",
+    "updatedAt": "2026-12-11T23:25:19.402Z"
   },
   "promotedCount": 0
 }
@@ -769,7 +727,7 @@ Cookie: athar_token=<admin token>
 {
   "data": [
     {
-      "id": 1,
+      "id": 89,
       "event": "confirmed",
       "detail": {
         "decision": {
@@ -778,7 +736,7 @@ Cookie: athar_token=<admin token>
           "probability": 0.024
         }
       },
-      "createdAt": "2026-11-29T16:58:01.907Z"
+      "createdAt": "2026-12-11T23:25:19.297Z"
     }
   ]
 }
@@ -792,14 +750,14 @@ Cookie: athar_token=<admin token>
 {
   "data": [
     {
-      "id": "b8e6e31c-8e83-4e51-a527-2585a4636407",
+      "id": "bcd00b1a-6676-49a8-a99d-44fb9edc497c",
       "status": "confirmed",
-      "code": "ATH-52CECA96",
+      "code": "ATH-7A32A680",
       "transport": "own",
       "notes": null,
-      "createdAt": "2026-11-29T16:57:58.154Z",
+      "createdAt": "2026-12-11T23:25:15.570Z",
       "volunteer": {
-        "id": "49c2f2a9-61f8-471d-bbff-350f253a25d3",
+        "id": "1ca60594-5279-43fc-a99c-1d71364d0630",
         "fullName": "Mariam Hassan",
         "phone": null
       },
@@ -832,10 +790,10 @@ Cookie: athar_token=<admin token>
   "profileComplete": true,
   "data": [
     {
-      "score": 88.8,
+      "score": 68.8,
       "parts": {
         "skill": 1,
-        "availability": 1,
+        "availability": 0,
         "location": 0.7,
         "cause": 1,
         "urgency": 0.33,
@@ -843,20 +801,20 @@ Cookie: athar_token=<admin token>
       },
       "reasons": [
         "Uses your Teaching skill",
-        "Fits your weekly availability",
+        "Outside your usual free hours",
         "Matches your interest in Education",
         "Verified NGO"
       ],
       "waitlist": false,
       "opportunity": {
-        "id": "61e9f2c6-ce07-49bc-a963-82795456a25f",
+        "id": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
         "title": "Weekly maths tutoring for prep-school students",
         "description": "Small groups of five students work through the weekly worksheet with a volunteer tutor.",
         "cause": "Education",
         "city": "Giza",
         "mode": "On-site",
         "venue": "Learning centre, Dokki",
-        "startsAt": "2026-12-04T09:00:00.000Z",
+        "startsAt": "2026-12-16T09:00:00.000Z",
         "durationHours": 3,
         "capacity": 6,
         "requiredSkills": [
@@ -866,7 +824,7 @@ Cookie: athar_token=<admin token>
         "smartFill": false,
         "status": "open",
         "organization": {
-          "id": "33b2b4da-07cd-4c2f-ab56-04a6d53ec64a",
+          "id": "575d6d12-9fd7-42ed-870c-b66759c35630",
           "name": "Bright Steps Learning",
           "verified": true
         },
@@ -874,12 +832,209 @@ Cookie: athar_token=<admin token>
         "waitlistCount": 0,
         "spotsLeft": 5,
         "organizationVerified": true,
-        "createdAt": "2026-11-29T16:57:58.149Z",
-        "updatedAt": "2026-11-29T16:57:58.149Z"
+        "createdAt": "2026-12-11T23:25:15.564Z",
+        "updatedAt": "2026-12-11T23:25:15.564Z"
       }
     },
     "..."
   ]
+}
+```
+
+### POST /api/assistant/message
+
+**Success** (asstSearch): `200`
+
+```json
+{
+  "reply": {
+    "text": "Here is the best match for teaching in Giza:",
+    "cards": [
+      {
+        "kind": "opportunity",
+        "id": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
+        "title": "Weekly maths tutoring for prep-school students",
+        "organization": "Bright Steps Learning",
+        "verified": true,
+        "cause": "Education",
+        "city": "Giza",
+        "mode": "On-site",
+        "startsAt": "2026-12-16T09:00:00.000Z",
+        "when": "Wed 16 Dec, 11:00 am",
+        "durationHours": 3,
+        "spotsLeft": 5,
+        "capacity": 6,
+        "urgent": false,
+        "smartFill": false,
+        "score": 75.8,
+        "reasons": [
+          "Uses Teaching",
+          "In Giza",
+          "Verified NGO"
+        ],
+        "waitlist": false,
+        "joinable": true
+      }
+    ],
+    "quickReplies": [
+      {
+        "label": "Join the first",
+        "send": "join the first one"
+      },
+      {
+        "label": "Online only",
+        "send": "online only"
+      },
+      {
+        "label": "Start over",
+        "send": "start over"
+      }
+    ],
+    "links": []
+  },
+  "context": {
+    "prefs": {
+      "cities": [
+        "Giza"
+      ],
+      "causes": [],
+      "skills": [
+        "Teaching"
+      ],
+      "days": [],
+      "timeWindow": null,
+      "timeLabel": null,
+      "dateRange": null,
+      "mode": null,
+      "urgent": false
+    },
+    "lastResults": [
+      {
+        "id": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
+        "title": "Weekly maths tutoring for prep-school students"
+      }
+    ],
+    "lastKind": "opportunities",
+    "focusId": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
+    "page": 0,
+    "pending": null
+  },
+  "changed": false,
+  "understood": true,
+  "intent": "find",
+  "user": null
+}
+```
+
+**Error / second case** (asstJoinAsk): `200`
+
+```json
+{
+  "reply": {
+    "text": "Sign you up for \"Weekly maths tutoring for prep-school students\" on Wed 16 Dec, 11:00 a...",
+    "cards": [
+      {
+        "kind": "opportunity",
+        "id": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
+        "title": "Weekly maths tutoring for prep-school students",
+        "organization": "Bright Steps Learning",
+        "verified": true,
+        "cause": "Education",
+        "city": "Giza",
+        "mode": "On-site",
+        "startsAt": "2026-12-16T09:00:00.000Z",
+        "when": "Wed 16 Dec, 11:00 am",
+        "durationHours": 3,
+        "spotsLeft": 5,
+        "capacity": 6,
+        "urgent": false,
+        "smartFill": false,
+        "score": null,
+        "reasons": [],
+        "waitlist": false,
+        "joinable": true
+      }
+    ],
+    "quickReplies": [
+      {
+        "label": "Yes, own transport",
+        "send": "yes, own transport"
+      },
+      {
+        "label": "Yes, public transport",
+        "send": "yes, public transport"
+      },
+      {
+        "label": "Yes, need a ride",
+        "send": "yes, ride-share"
+      },
+      {
+        "label": "No",
+        "send": "no"
+      }
+    ],
+    "links": []
+  },
+  "context": {
+    "prefs": {
+      "cities": [
+        "Giza"
+      ],
+      "causes": [],
+      "skills": [
+        "Teaching"
+      ],
+      "days": [],
+      "timeWindow": null,
+      "timeLabel": null,
+      "dateRange": null,
+      "mode": null,
+      "urgent": false
+    },
+    "lastResults": [
+      {
+        "id": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
+        "title": "Weekly maths tutoring for prep-school students"
+      }
+    ],
+    "lastKind": "opportunities",
+    "focusId": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
+    "page": 0,
+    "pending": {
+      "type": "join",
+      "opportunityId": "0026f3eb-2c7f-430c-9cf3-de066f6fb760",
+      "title": "Weekly maths tutoring for prep-school students",
+      "transport": null
+    }
+  },
+  "changed": false,
+  "understood": true,
+  "intent": "join",
+  "user": {
+    "role": "volunteer"
+  }
+}
+```
+
+**Error / second case** (asstBad): `400`
+
+```json
+{
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Some values are missing or invalid.",
+    "details": [
+      {
+        "field": "message",
+        "message": "Type a message."
+      },
+      {
+        "field": "context.prefs.cities",
+        "message": "Invalid option: expected one of \"Cairo\"|\"Giza\"|\"Alexandria\"|\"Mansoura\""
+      }
+    ],
+    "requestId": "eb94ef17-7a07-4e9b-93d1-127f8be55883"
+  }
 }
 ```
 

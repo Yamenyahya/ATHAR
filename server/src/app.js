@@ -7,6 +7,7 @@ import { config } from './config.js';
 import { originGuard } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { requestLogger } from './middleware/requestLogger.js';
+import assistantRouter from './routes/assistant.js';
 import authRouter from './routes/auth.js';
 import opportunitiesRouter from './routes/opportunities.js';
 import organizationsRouter from './routes/organizations.js';
@@ -39,6 +40,7 @@ export function createApp(pool) {
   app.use('/api/opportunities', opportunitiesRouter(pool));
   app.use('/api/registrations', registrationsRouter(pool));
   app.use('/api/recommendations', recommendationsRouter(pool));
+  app.use('/api/assistant', assistantRouter(pool));
 
   /* Deployment: serve the built React app from the same origin, so cookies stay first-party and CORS is not needed.
    * Unknown /api routes still get the JSON 404 below; any other GET returns index.html for client-side routing. */

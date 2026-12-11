@@ -1,4 +1,4 @@
-e2e/full-flow.mjs against a production-mode build with fresh demo data, run on 2026-12-06
+e2e/full-flow.mjs against a production-mode build, run on 2026-12-12
 PASS  visitor: Discover lists activities from the database
 PASS  visitor: search, city, cause, urgent, skill-based filters and sorting all change the list
 PASS  visitor: activity page opens, "Log in to join" goes to login and back to the join form

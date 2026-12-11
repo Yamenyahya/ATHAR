@@ -188,3 +188,52 @@ p, li { max-width: 75ch; }
   .table-stack td.stack-actions { justify-content: flex-start; padding-top: 0.5rem; }
   .table-responsive:has(.table-stack) { overflow: visible; }
 }
+
+/* ---------- Ask Athar assistant ---------- */
+.asst-launcher { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1040; display: inline-flex; align-items: center; gap: 0.5rem; border: 0; border-radius: 999px; padding: 0.75rem 1.15rem; background: var(--ath-plum); color: #fff; font-weight: 600; box-shadow: 0 8px 24px rgba(69, 20, 40, 0.28); }
+.asst-launcher:hover { background: var(--ath-plum-deep); }
+.asst-launcher:focus-visible, .asst-chip:focus-visible, .asst-icon-btn:focus-visible { outline: 3px solid var(--ath-sun); outline-offset: 2px; }
+.asst-panel { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 1050; width: 400px; max-width: calc(100vw - 2rem); height: min(620px, calc(100vh - 2.5rem)); display: flex; flex-direction: column; background: var(--ath-paper); border: 1px solid var(--ath-line); border-radius: 1rem; box-shadow: 0 16px 48px rgba(42, 22, 32, 0.25); overflow: hidden; }
+.asst-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; padding: 0.8rem 1rem; background: var(--ath-plum-deep); color: #fff; }
+.asst-title { font-size: 1.05rem; margin: 0; color: #fff; }
+.asst-sub { margin: 0; font-size: 0.78rem; color: #f0d9e1; line-height: 1.3; }
+.asst-icon-btn { white-space: nowrap; border: 1px solid rgba(255, 255, 255, 0.4); background: transparent; color: #fff; border-radius: 0.5rem; padding: 0.2rem 0.55rem; font-size: 0.82rem; }
+.asst-icon-btn:hover { background: rgba(255, 255, 255, 0.12); }
+.asst-log { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+.asst-msg { display: flex; flex-direction: column; max-width: 92%; }
+.asst-msg-user { align-self: flex-end; align-items: flex-end; }
+.asst-msg-bot { align-self: flex-start; }
+.asst-bubble { padding: 0.55rem 0.8rem; border-radius: 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; line-height: 1.45; }
+.asst-msg-user .asst-bubble { background: var(--ath-coral); color: #fff; border-bottom-right-radius: 0.25rem; }
+.asst-msg-bot .asst-bubble { background: #fff; border: 1px solid var(--ath-line); border-bottom-left-radius: 0.25rem; }
+.asst-cards { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.5rem; }
+.asst-card { background: #fff; border: 1px solid var(--ath-line); border-left: 4px solid var(--ath-plum); border-radius: 0.7rem; padding: 0.65rem 0.75rem; font-size: 0.88rem; }
+.asst-card-title { font-size: 0.95rem; line-height: 1.25; }
+.asst-card-meta { color: var(--ath-muted); margin-top: 0.15rem; }
+.asst-score { flex: none; background: var(--ath-sun-soft); color: var(--ath-ink); font-weight: 700; border-radius: 0.5rem; padding: 0 0.45rem; font-size: 0.85rem; }
+.asst-reasons { margin: 0.35rem 0 0; padding-left: 1.1rem; }
+.asst-reasons li { margin: 0; }
+.asst-advice { margin: 0.35rem 0 0.5rem; }
+.asst-risk { color: var(--ath-coral-dark); }
+.asst-links { margin-top: 0.25rem; }
+.asst-quick { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.asst-chip { border: 1px solid var(--ath-plum); background: #fff; color: var(--ath-plum); border-radius: 999px; padding: 0.25rem 0.75rem; font-size: 0.85rem; font-weight: 600; }
+.asst-chip:hover { background: var(--ath-plum); color: #fff; }
+.asst-form { display: flex; gap: 0.5rem; padding: 0.75rem; border-top: 1px solid var(--ath-line); background: #fff; }
+.asst-typing { display: inline-flex; gap: 0.25rem; align-items: center; min-height: 1.9rem; }
+.asst-typing span { width: 6px; height: 6px; border-radius: 50%; background: var(--ath-muted); animation: asst-blink 1.2s infinite ease-in-out; }
+.asst-typing span:nth-child(2) { animation-delay: 0.2s; }
+.asst-typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes asst-blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .asst-typing span { animation: none; opacity: 0.6; } }
+@media (max-width: 575.98px) {
+  .asst-panel { inset: 0; width: 100%; max-width: none; height: 100%; border-radius: 0; border: 0; }
+  .asst-launcher { right: 0.9rem; bottom: 0.9rem; padding: 0.7rem 1rem; }
+  .asst-msg { max-width: 100%; }
+}
+/* keep the footer's last line visible above the launcher */
+.site-footer { padding-bottom: 4.5rem; }
+/* My activities: the card plus the sign-up details under it share the column, so nothing spills into the footer */
+.reg-col { display: flex; flex-direction: column; }
+.reg-col > .activity-card { height: auto !important; flex: 1 0 auto; }
+.reg-col > .btn, .reg-col > form { align-self: flex-start; }

@@ -184,6 +184,47 @@
           }
         },
         {
+          "name": "Ask the assistant for matches",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", () => pm.response.to.have.status(200));",
+                  "const r = pm.response.json();",
+                  "pm.test(\"returns activity cards with reasons\", () => pm.expect(r.reply.cards.length).to.be.above(0) && pm.expect(r.reply.cards[0].reasons.length).to.be.above(0));",
+                  "pm.test(\"returns the conversation context\", () => pm.expect(r.context.prefs.cities).to.eql([\"Alexandria\"]));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"medical in Alexandria\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/message",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "message"
+              ]
+            }
+          }
+        },
+        {
           "name": "Find the meal-box activity",
           "event": [
             {
@@ -528,6 +569,44 @@
                 "api",
                 "opportunities",
                 "not-a-uuid"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Assistant rejects a tampered context",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"yes\",\n  \"context\": {\n    \"pending\": {\n      \"type\": \"cancel\",\n      \"registrationId\": \"not-a-uuid\",\n      \"title\": \"x\"\n    }\n  }\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/assistant/message",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "assistant",
+                "message"
               ]
             }
           }

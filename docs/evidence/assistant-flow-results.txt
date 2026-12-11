@@ -1,0 +1,20 @@
+e2e/assistant-flow.mjs against a production-mode build, run on 2026-12-12
+PASS  visitor: the "Ask Athar" button is on every public page and opens the assistant
+PASS  visitor: a typed request returns matching activity cards with a score and reasons
+PASS  visitor: a suggested reply works, and the conversation survives navigating to an activity
+PASS  visitor: "Sign me up" asks to log in and does not book
+PASS  visitor: Escape closes the assistant and focus returns to the button
+PASS  visitor -> volunteer: after logging in, the same conversation is still there
+PASS  volunteer: personalised suggestions, then sign-up from a card after confirming transport
+PASS  volunteer: the open My activities page updates by itself after the assistant books
+PASS  volunteer: "what am I signed up for?" lists it with the same code
+PASS  volunteer: cancel from the card, after a yes
+PASS  volunteer: Arabic request is understood and shown right-to-left
+PASS  volunteer: logging out clears the conversation
+PASS  organisation: forecast of its own activities with a probability and advice
+PASS  organisation: cannot sign up through the assistant
+PASS  phone: the assistant fills the screen, the input stays visible, and a link closes it
+PASS  phone: the button is hidden on the login page so it does not cover the form
+
+16/16 assistant checks passed
+No browser errors.

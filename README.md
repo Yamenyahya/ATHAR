@@ -15,12 +15,14 @@ Hosted on Railway's free trial: if the first page is slow, the service is starti
 | Database | PostgreSQL 14+ (tested on 16) |
 | Auth | JWT in an httpOnly cookie, bcrypt password hashes, role and ownership checks |
 | Advanced feature | **Smart Fill**: conflict-free booking, attendance-aware sign-ups, explainable recommendations |
+| Assistant | **Ask Athar**: built-in chat agent (English and Egyptian Arabic) that finds, books, cancels and saves preferences after the user confirms; forecasts for NGOs. No outside AI service or API key |
 
 **What each user can do**
 * **Visitor:** browse and search activities (text, city, cause, urgent, skill-based, sort), open an activity, sign up.
 * **Volunteer:** profile with skills, causes and weekly free hours; ranked recommendations with reasons; join (confirmed or waitlisted, with the reason); edit transport and note; see why a status was given; cancel.
 * **NGO:** dashboard of own activities; post, edit details, change capacity, switch Smart Fill, cancel or delete; attendance forecast; roster with reliability; record attendance after the start and mark the activity completed; edit organisation details.
 * **Admin:** list every organisation with its owner and activity counts; verify or remove verification.
+* **Everyone:** the **Ask Athar** button on every page opens the assistant (section 5).
 
 ## 1. Quick start
 
@@ -61,9 +63,10 @@ Password for all: `Demo-Pass-123` (the seed is for development and the demo only
 
 ```bash
 cd server
-npm test              # 58 automated tests (API, authorization, validation, persistence, concurrency, engines, admin, editing, deployment)
+npm test              # 85 automated tests (API, authorization, validation, persistence, concurrency, engines, admin, editing, deployment, assistant)
 npm run eval:matching # ranking evaluation vs baselines (writes a Markdown table to stdout)
 npm run eval:fill     # Monte Carlo comparison of sign-up policies
+npm run eval:assistant # assistant language understanding vs a keyword baseline (116 labelled messages)
 npm run measure:latency # response times under stated conditions (API must be running)
 ```
 
@@ -72,7 +75,8 @@ npm run measure:latency # response times under stated conditions (API must be ru
 * **Browser end-to-end:** `e2e/run.mjs` (Playwright, 25 checks across register, login, join, Smart Fill, NGO management). Last run: `docs/evidence/e2e-results.txt`.
 * **Full click-through:** `e2e/full-flow.mjs` (27 checks: every feature as visitor, new volunteer, new NGO, demo NGO, admin, and on a phone). Last run: `docs/evidence/full-flow-results.txt`.
 * **Site audit:** `e2e/audit.mjs` visits every page as all four roles at desktop and phone width and reports console errors, failed requests, dead links and sideways scrolling. It only reads, so it is safe on the live site. Last run: `docs/evidence/audit-results.txt`.
-* All three take `CLIENT_URL` (for example `CLIENT_URL=http://localhost:5173 node e2e/full-flow.mjs`).
+* **Assistant click-through:** `e2e/assistant-flow.mjs` (16 checks: visitor search and login hand-over, volunteer sign-up and cancel from the chat with the page updating by itself, Arabic, NGO forecast, phone layout, keyboard). Last run: `docs/evidence/assistant-flow-results.txt`.
+* All four take `CLIENT_URL` (for example `CLIENT_URL=http://localhost:5173 node e2e/full-flow.mjs`).
 * **Software Design Document (final, Milestone 2):** `docs/ATHAR_SDD_v2.pdf` (requirements, architecture, ER diagram, API, algorithms, 22 documented test cases, measured performance). Source: `docs/sdd-source/`.
 * **Recorded live demo:** `docs/demo/ATHAR_Milestone2_Live_Demo.mp4` (successful workflow, rejected invalid requests, unauthorized attempts, Smart Fill edge cases, persistence across a restart, tests).
 * **API specification:** `docs/API.md` (methods, routes, auth, bodies, real example responses, error format). **Database:** `docs/DATABASE.md`. **Live demo script:** `docs/DEMO.md`.
@@ -113,11 +117,20 @@ npm run measure:latency # response times under stated conditions (API must be ru
 3. **Attendance-aware sign-ups.** Each volunteer has an estimated show-up probability `(attended + 7) / (attended + no_show + 10)`. With Smart Fill on, ATHAR keeps accepting sign-ups past capacity only while the probability that at least `capacity` people turn up is below 90%, and never above 125% of capacity. The NGO sees the forecast (distribution chart, expected shortfall, advice).
 4. **Explainable recommendations.** Six weighted criteria (skill, availability, location, cause, urgency, trust) with reasons shown to the volunteer. Evaluated against baselines in `docs/evidence/`.
 
-## 5. Project layout
+## 5. The ATHAR assistant ("Ask Athar")
+
+A chat agent built into the app (`server/src/assistant/`, `client/src/components/AssistantWidget.jsx`), reached through `POST /api/assistant/message`.
+
+* **Understanding** (`nlu.js`, `lexicon.js`): normalises English and Egyptian Arabic (letter variants, diacritics, Arabic digits), finds cities and districts, causes, skills (professions count: "nurse" means Medical), days, Egypt's Friday-Saturday weekend, relative dates in Cairo time, times of day and explicit hours ("after 5pm", "10 to 2"), online or in person, urgency, transport and "the second one". Longer words tolerate typos. Intents are scored from weighted phrases (`intent.js`).
+* **Acting** (`agent.js`): searches with the same match score as Recommendations, loosens the wishes it cannot meet and says which; refines the last search or starts a new one; signs up, cancels and saves preferences through the same services and transactions as the rest of the API; explains confirmed or waitlisted decisions from the audit trail; gives NGOs the Smart Fill forecast of their own activities; lists organisations to verify for admins.
+* **Safety:** every change needs an explicit "yes"; actions always use the signed-in user from the session, never ids the browser could fake (a forged "cancel" of someone else's registration is refused, see the tests); the conversation state sent by the browser is validated by a strict schema; 40 messages a minute per address; no outside service sees the messages.
+* **Evaluation** (`npm run eval:assistant`, `docs/evidence/assistant-evaluation.md`): 116 messages written by the team, including typos and Arabic: 97.4% fully correct against 27.6% for a keyword baseline. The set was written by the same team as the vocabulary, so this is a regression check, not a measure on real users.
+
+## 6. Project layout
 
 ```
 client/   React app (pages, components, API layer)
 server/   Express API, SQL schema, seed, services (matching, attendance), tests, evaluation scripts
 docs/     ATHAR_SDD_v2.pdf, API.md, DATABASE.md, DEMO.md, Postman collection, evidence/ (results, latency, screenshots)
-e2e/      browser end-to-end script
+e2e/      browser end-to-end scripts (run, full-flow, assistant-flow, audit)
 ```

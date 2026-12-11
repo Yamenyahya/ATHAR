@@ -1,4 +1,4 @@
-e2e/run.mjs against a production-mode build (one origin, secure cookies), run on 2026-12-06
+e2e/run.mjs against a production-mode build (one origin, secure cookies), run on 2026-12-12
 PASS  anonymous: Discover lists activities from the API
 PASS  anonymous: no recommendations section
 PASS  anonymous: protected page redirects to login

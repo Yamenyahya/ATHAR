@@ -43,3 +43,6 @@ export const organizations = {
 export const recommendations = {
   list: (limit = 6) => api('GET', `/recommendations?limit=${limit}`),
 };
+export const assistant = {
+  send: (message, context, action) => api('POST', '/assistant/message', { message, ...(context ? { context } : {}), ...(action ? { action } : {}) }),
+};

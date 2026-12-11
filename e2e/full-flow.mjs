@@ -261,6 +261,8 @@ const orgName = `Flow Test Org ${stamp}`;
   await check('NGO: delete an activity nobody joined', async () => {
     await page.click('button:has-text("Delete (only if nobody signed up)")');
     await page.waitForURL(/\/ngo$/);
+    /* wait until the manage page is gone and the dashboard list (or its empty state) has loaded */
+    await page.waitForFunction(() => !document.querySelector('#plan-heading') && !document.querySelector('main [role="status"].loading-state, main .spinner-border') && /Your activities/.test(document.querySelector('main').innerText));
     must(!(await page.locator('main').innerText()).includes(`tree planting day ${stamp}`), 'deleted activity still listed');
   });
   await check('NGO: post a second activity and cancel it', async () => {

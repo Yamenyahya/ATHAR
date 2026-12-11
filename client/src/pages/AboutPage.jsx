@@ -24,6 +24,16 @@ export default function AboutPage() {
           <li><strong>Automatic waitlist.</strong> If someone cancels, the next person is promoted and every decision is recorded so you can see why.</li>
         </ol>
       </section>
+      <section aria-labelledby="assistant-heading" className="mb-5">
+        <h2 id="assistant-heading" className="h4">The ATHAR assistant</h2>
+        <p>The <strong>Ask Athar</strong> button opens a built-in assistant on every page. Write the way you would to a friend, in English or Egyptian Arabic: "teaching in Giza on Saturday morning", "anything online this week", "سجلني في التاني".</p>
+        <ul className="how-list">
+          <li><strong>Volunteers</strong> get activities ranked with the same match score, can sign up or cancel, ask why they were waitlisted, and save what they say to their profile.</li>
+          <li><strong>Organisations</strong> can ask how their activities are doing and which ones need more people.</li>
+          <li><strong>It always asks first.</strong> Nothing is booked, cancelled or saved until you say yes, and it only ever acts on your own account.</li>
+        </ul>
+        <p className="mb-0">It runs inside ATHAR itself (no outside AI service), so it is free, fast and does not send your messages anywhere else.</p>
+      </section>
       <section aria-labelledby="mock-heading" className="note-box">
         <h2 id="mock-heading" className="h5">About the data</h2>
         <p className="mb-2">ATHAR is a student prototype. Organisations, activities and volunteers in the demo are invented.</p>

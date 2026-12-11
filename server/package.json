@@ -16,7 +16,8 @@
     "test": "node --test --test-concurrency=1 \"tests/*.test.js\"",
     "eval:matching": "node scripts/evaluate-matching.js",
     "eval:fill": "node scripts/simulate-fill-policy.js",
-    "measure:latency": "node scripts/measure-latency.js"
+    "measure:latency": "node scripts/measure-latency.js",
+    "eval:assistant": "node scripts/evaluate-assistant.js"
   },
   "dependencies": {
     "bcrypt": "6.0.0",

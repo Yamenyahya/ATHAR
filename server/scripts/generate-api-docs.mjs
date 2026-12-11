@@ -67,6 +67,9 @@ E.events = await call('vol', 'GET', `/api/registrations/${regId}/events`);
 E.roster = await call('ngo', 'GET', `/api/opportunities/${mealId}/registrations`);
 E.fillPlan = await call('ngo', 'GET', `/api/opportunities/${mealId}/fill-plan`);
 E.recs = await call('vol', 'GET', '/api/recommendations?limit=2');
+E.asstSearch = await call('visitor', 'POST', '/api/assistant/message', { message: 'teaching in Giza' });
+E.asstJoinAsk = await call('vol', 'POST', '/api/assistant/message', { message: 'join the first one', context: E.asstSearch.json.context });
+E.asstBad = await call('visitor', 'POST', '/api/assistant/message', { message: '', context: { prefs: { cities: ['Paris'] } } });
 E.cancel = await call('vol', 'DELETE', `/api/registrations/${regId}`);
 E.delete = await call('ngo', 'DELETE', `/api/opportunities/${newId}`);
 E.getGone = await call('anon', 'GET', `/api/opportunities/${newId}`);
@@ -98,6 +101,7 @@ const rows = [
   ['Registrations', 'GET', '/api/registrations/:id/events', 'Audit trail of automatic decisions for one registration.', 'Volunteer (own) / NGO (owner)', 'none', ['events']],
   ['Registrations', 'GET', '/api/opportunities/:id/registrations', 'Roster with each volunteer\'s estimated reliability.', 'NGO (owner)', 'none', ['roster']],
   ['Advanced feature', 'GET', '/api/recommendations', 'Match-score ranking of open activities for this volunteer, with reasons. Query: `limit` (1-20).', 'Volunteer', 'none', ['recs']],
+  ['Assistant', 'POST', '/api/assistant/message', 'The "Ask Athar" assistant. Understands short English or Egyptian-Arabic messages, searches with the match score, and (after the user says yes) joins, cancels or saves preferences for the signed-in volunteer; forecasts for NGOs. Stateless: the browser sends back `context`. Rate limit 40/min.', 'Public (actions need a volunteer or NGO session)', '`{ message (1-500), context?, action?: { type: "join"|"details"|"cancel", id } }`', ['asstSearch', 'asstJoinAsk', 'asstBad']],
   ['Advanced feature', 'GET', '/api/opportunities/:id/fill-plan', 'Smart Fill forecast: probability of enough volunteers, expected shortfall/surplus, attendance distribution and advice.', 'NGO (owner)', 'none', ['fillPlan']],
   ['System', 'GET', '/api/health', 'Liveness and database check.', 'Public', 'none', ['health']],
 ];
@@ -130,7 +134,7 @@ Generated from a live run by \`server/scripts/generate-api-docs.mjs\`, so the ex
 | 403 | Signed in but not allowed (wrong role, not the owner, wrong origin) |
 | 404 | Not found |
 | 409 | Business rule conflict (\`TIME_CONFLICT\`, \`ALREADY_REGISTERED\`, \`ACTIVITY_CLOSED\`, \`HAS_REGISTRATIONS\`, \`CAPACITY_BELOW_CONFIRMED\`, \`TIME_LOCKED\`, \`EMAIL_TAKEN\`...) |
-| 429 | Too many login or registration attempts |
+| 429 | Too many login or registration attempts, or assistant messages (40 a minute) |
 | 500 | Unexpected error. The body is generic; details (including stack) are only in the server log |
 
 ## The four required business endpoints (full CRUD on activities)
@@ -174,6 +178,7 @@ const collection = {
       req('Who am I', 'GET', '/api/auth/me', null, [tests('pm.test("status is 200", () => pm.response.to.have.status(200));', 'pm.test("role is volunteer", () => pm.expect(pm.response.json().user.role).to.eql("volunteer"));')]),
       req('Update profile (free hours, skills)', 'PATCH', '/api/profile', { city: 'Cairo', skills: ['Teaching'], interests: ['Education', 'Food'], availability: [{ weekday: 5, startHour: 8, endHour: 16 }] }, [status(200)]),
       req('Recommendations with reasons', 'GET', '/api/recommendations?limit=3', null, [tests('pm.test("status is 200", () => pm.response.to.have.status(200));', 'const body = pm.response.json();', 'pm.test("every result explains itself", () => body.data.every(r => r.reasons.length > 0 && r.score >= 0));')]),
+      req('Ask the assistant for matches', 'POST', '/api/assistant/message', { message: 'medical in Alexandria' }, [tests('pm.test("status is 200", () => pm.response.to.have.status(200));', 'const r = pm.response.json();', 'pm.test("returns activity cards with reasons", () => pm.expect(r.reply.cards.length).to.be.above(0) && pm.expect(r.reply.cards[0].reasons.length).to.be.above(0));', 'pm.test("returns the conversation context", () => pm.expect(r.context.prefs.cities).to.eql(["Alexandria"]));')]),
       req('Find the meal-box activity', 'GET', '/api/opportunities?q=meal&limit=1', null, [tests('pm.test("status is 200", () => pm.response.to.have.status(200));', 'pm.collectionVariables.set("mealId", pm.response.json().data[0].id);')]),
       req('Join (Smart Fill decides)', 'POST', '/api/opportunities/{{mealId}}/registrations', { transport: 'public', notes: 'Happy to carry boxes' }, [tests('pm.test("status is 201", () => pm.response.to.have.status(201));', 'const r = pm.response.json();', 'pm.test("confirmed or waitlisted with a reason", () => pm.expect(["confirmed","waitlisted"]).to.include(r.registration.status) && pm.expect(r.decision.reason).to.be.a("string"));', 'pm.collectionVariables.set("registrationId", r.registration.id);')]),
       req('My registrations', 'GET', '/api/registrations/me', null, [status(200)]),
@@ -186,6 +191,7 @@ const collection = {
       req('Register with bad email, weak password, short name', 'POST', '/api/auth/register', { email: 'not-an-email', password: 'short', fullName: 'Ab', role: 'volunteer' }, [tests('pm.test("status is 400", () => pm.response.to.have.status(400));', 'pm.test("field errors are listed", () => pm.expect(pm.response.json().error.details.length).to.be.at.least(3));', 'pm.test("no stack trace or file paths leaked", () => pm.expect(pm.response.text()).to.not.match(/\\.js:\\d+|node_modules/));')]),
       req('Log in with a wrong password', 'POST', '/api/auth/login', { email: 'vol13@athar.test', password: 'Wrong-pass1' }, [status(401)]),
       req('Malformed activity id', 'GET', '/api/opportunities/not-a-uuid', null, [status(400)]),
+      req('Assistant rejects a tampered context', 'POST', '/api/assistant/message', { message: 'yes', context: { pending: { type: 'cancel', registrationId: 'not-a-uuid', title: 'x' } } }, [status(400)]),
     ]),
     folder('3. Unauthorized access attempts', [
       req('Anonymous reads registrations (not logged in)', 'GET', '/api/registrations/me', null, [status(401)]),
